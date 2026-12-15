@@ -1,66 +1,29 @@
-# Deployment Guide: Music Teacher App
+# TeacherPro on Vercel and PostgreSQL
 
-This guide outlines how to publish your application to the web. Since the app uses **Next.js**, **Prisma**, and **SQLite**, you need a hosting provider that supports persistent storage or a remote database.
+Use Node 22 and run `npm ci` from the repository root. Set `DATABASE_URL` and a separate random `AUTH_SECRET` (generate with `openssl rand -base64 32`) in each environment. Give previews an isolated PostgreSQL database. Use a direct connection for migration commands.
 
-## 🚀 Option 1: Railway (Easiest for SQLite)
-Railway is the simplest way to host an app with a local SQLite database because it supports **Persistent Volumes**.
+Vercel installs dependencies, generates Prisma Client through postinstall and runs `npm run build`. Apply reviewed migrations separately, once per target database, before releasing code that needs them.
 
-1.  **Push to GitHub:** Create a repository on GitHub and push your code.
-2.  **Create a New Project:** Go to [Railway.app](https://railway.app/), login, and click **"New Project"**.
-3.  **Connect GitHub:** Select your repository.
-4.  **Add a Volume:**
-    *   In your project settings, go to **"Variables"**.
-    *   Add a **Volume** (e.g., 1GB) and mount it to `/app/prisma/data`.
-    *   Update your `.env` in Railway: `DATABASE_URL="file:/app/prisma/data/dev.db"`.
-5.  **Environment Variables:** Add the following to Railway:
-    *   `AUTH_SECRET`: (Generate one using `openssl rand -base64 32`)
-    *   `NEXTAUTH_URL`: Your Railway app URL.
-6.  **Deploy:** Railway will automatically build and deploy.
+## New database
 
----
+Run `npx prisma migrate deploy` and then `npx prisma migrate status`. Create the first teacher through signup.
 
-## 🌩️ Option 2: Vercel + Turso (Best Performance)
-Vercel is the best for Next.js, but it **does not support SQLite files**. You should migrate to **Turso** (LibSQL), which is a cloud-based SQLite.
+## Existing database created with db push
 
-1.  **Install Turso CLI:** `curl -sSfL https://get.turso.tech/install.sh | bash`
-2.  **Create Database:** `turso db create music-app`
-3.  **Get URL & Token:**
-    *   URL: `turso db show music-app --url`
-    *   Token: `turso db tokens create music-app`
-4.  **Update Prisma:**
-    *   Change `provider = "sqlite"` to `provider = "postgresql"` is **NOT** required for Turso, but you need to use the `@libsql/client`.
-    *   Follow [Turso Prisma Guide](https://docs.turso.tech/tutorials/get-started-prisma) to sync.
-5.  **Deploy to Vercel:**
-    *   Push code to GitHub.
-    *   Import project into [Vercel](https://vercel.com/).
-    *   Add Env Vars: `DATABASE_URL`, `AUTH_SECRET`.
+1. Back up the database, verify the target and rehearse on a copy. Check `npx prisma migrate status` for previous migration history. If history exists, reconcile it before continuing.
+2. At the baseline revision, compare the actual schema with the initial schema.
 
----
+   ```sh
+   npx prisma migrate diff --from-schema-datasource prisma/schema.prisma --to-schema-datamodel prisma/schema.prisma --exit-code
+   ```
 
-## 🛠️ Essential Deployment Steps
+3. Continue only on exit code 0. Exit 2 means drift, including possible text columns in place of status enums. Review the differences and prepare a data-preserving migration first. Exit 1 means the check failed.
+4. For a matching database with no migration history, record the baseline once, then apply pending migrations from the release revision.
 
-### 1. Generate Auth Secret
-You **must** have a secure `AUTH_SECRET` for production login to work.
-Run this command in your terminal:
-```bash
-openssl rand -base64 32
-```
-Copy the output and add it to your hosting provider's environment variables.
+   ```sh
+   npx prisma migrate resolve --applied 20260213000000_init_postgresql
+   npx prisma migrate deploy
+   npx prisma migrate status
+   ```
 
-### 2. Update Database Schema
-Before your app runs in production, the database needs to be initialized. Add this to your `package.json` build script or run it manually:
-```bash
-npx prisma migrate deploy
-npx prisma db seed
-```
-
-### 3. Domains
-Most providers give you a free `your-app.railway.app` or `your-app.vercel.app` domain. You can add a custom domain (e.g., `musicteacher.com`) in the settings of your chosen platform.
-
----
-
-## Summary Checklist
-- [ ] Code pushed to GitHub.
-- [ ] Environment variables set (`DATABASE_URL`, `AUTH_SECRET`).
-- [ ] Database migrated (`npx prisma migrate deploy`).
-- [ ] Default teacher seeded (`npx prisma db seed`).
+Check login, student creation, attendance and payment entry on a preview with sample data before promoting. Keep the previous deployment available for rollback and plan database recovery separately.

@@ -1,6 +1,12 @@
 -- CreateSchema
 CREATE SCHEMA IF NOT EXISTS "public";
 
+-- CreateEnum
+CREATE TYPE "AttendanceStatus" AS ENUM ('PRESENT', 'ABSENT', 'HOLIDAY', 'CANCELLED');
+
+-- CreateEnum
+CREATE TYPE "PaymentStatus" AS ENUM ('PAID', 'PARTIAL', 'PENDING');
+
 -- CreateTable
 CREATE TABLE "Teacher" (
     "id" TEXT NOT NULL,
@@ -43,7 +49,7 @@ CREATE TABLE "Attendance" (
     "id" TEXT NOT NULL,
     "studentId" TEXT NOT NULL,
     "date" TIMESTAMP(3) NOT NULL,
-    "status" TEXT NOT NULL,
+    "status" "AttendanceStatus" NOT NULL,
     "note" TEXT,
     "isExtra" BOOLEAN NOT NULL DEFAULT false,
     "extraFee" DOUBLE PRECISION NOT NULL DEFAULT 0,
@@ -59,7 +65,7 @@ CREATE TABLE "Payment" (
     "monthPaidFor" TIMESTAMP(3) NOT NULL,
     "date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "notes" TEXT,
-    "status" TEXT NOT NULL DEFAULT 'PAID',
+    "status" "PaymentStatus" NOT NULL DEFAULT 'PAID',
 
     CONSTRAINT "Payment_pkey" PRIMARY KEY ("id")
 );

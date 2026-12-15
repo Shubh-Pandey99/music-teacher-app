@@ -1,7 +1,7 @@
-
 import { auth } from "@/auth"
-import { rateLimit } from "@/lib/rate-limit"
 import { headers } from "next/headers"
+
+export { dateUtils } from "./date-utils"
 
 export type ActionResponse<T = any> = {
     success: boolean
@@ -33,24 +33,3 @@ export async function getAuthorizedSession() {
     return session as { user: { id: string } } & typeof session
 }
 
-/**
- * Date normalization utilities
- */
-export const dateUtils = {
-    startOfDay(date: Date) {
-        const d = new Date(date)
-        d.setHours(0, 0, 0, 0)
-        return d
-    },
-    endOfDay(date: Date) {
-        const d = new Date(date)
-        d.setHours(23, 59, 59, 999)
-        return d
-    },
-    startOfMonth(date: Date) {
-        return new Date(date.getFullYear(), date.getMonth(), 1, 0, 0, 0, 0)
-    },
-    endOfMonth(date: Date) {
-        return new Date(date.getFullYear(), date.getMonth() + 1, 0, 23, 59, 59, 999)
-    }
-}
