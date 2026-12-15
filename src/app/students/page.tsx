@@ -1,14 +1,23 @@
 
 import { StudentListHeader } from "@/components/students/student-list-header"
 import { StudentList } from "@/components/students/student-list"
+import Link from "next/link"
+import { getCourses } from "@/lib/courses"
 import { Suspense } from "react"
 
 export default async function StudentsPage({
     searchParams,
 }: {
-    searchParams: Promise<{ q?: string; sort?: string }>
+    searchParams: Promise<{ q?: string; sort?: string; group?: string }>
 }) {
-    const { q, sort } = await searchParams
+    const { q, sort, group } = await searchParams
+    const courses = await getCourses()
+    const groups = courses?.flatMap(course => course.groups.map(item => ({
+        id: item.id,
+        name: [course.subject, course.name, item.name].join(" · "),
+    })))
+    const activeGroup = groups && (group === "unassigned" || groups.some(item => item.id === group))
+        ? group : undefined
     return (
         <div className="space-y-6 pb-24 max-w-7xl mx-auto">
             <div className="flex flex-col gap-1">
@@ -17,11 +26,13 @@ export default async function StudentsPage({
                         Students
                     </h1>
                 </div>
-                <p className="text-muted-foreground font-medium">Manage your student list</p>
+                {courses && (
+                    <Link href="/students/groups" className="w-fit text-sm underline underline-offset-4">Manage courses and groups</Link>
+                )}
             </div>
 
             <Suspense fallback={null}>
-                <StudentListHeader />
+                <StudentListHeader groups={groups} />
             </Suspense>
 
             <Suspense fallback={
@@ -35,7 +46,7 @@ export default async function StudentsPage({
                     ))}
                 </div>
             }>
-                <StudentList query={q} sort={sort} />
+                <StudentList query={q} sort={sort} group={activeGroup} />
             </Suspense>
         </div>
     )

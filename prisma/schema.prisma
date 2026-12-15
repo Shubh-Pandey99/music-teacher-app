@@ -31,6 +31,7 @@ model Teacher {
   name      String?
   students  Student[]
   workspace Workspace?
+  courses   Course[]
   createdAt DateTime  @default(now())
 }
 
@@ -58,9 +59,11 @@ model Student {
   monthlyQuota Int          @default(12)
   attendance   Attendance[]
   payments     Payment[]
+  enrolments   Enrolment[]
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 
+  @@unique([teacherId, id])
   @@index([teacherId])
   @@index([teacherId, isActive])
 }
@@ -97,4 +100,40 @@ model Payment {
   date         DateTime      @default(now())
   notes        String?
   status       PaymentStatus @default(PAID)
+}
+
+model Course {
+  id        String       @id @default(cuid())
+  teacherId String
+  teacher   Teacher      @relation(fields: [teacherId], references: [id])
+  subject   String
+  name      String
+  groups    ClassGroup[]
+
+  @@unique([teacherId, id])
+  @@unique([teacherId, subject, name])
+}
+
+model ClassGroup {
+  id         String      @id @default(cuid())
+  teacherId  String
+  courseId   String
+  course     Course      @relation(fields: [teacherId, courseId], references: [teacherId, id])
+  name       String
+  enrolments Enrolment[]
+
+  @@unique([teacherId, id])
+  @@unique([teacherId, courseId, name])
+}
+
+// Both foreign keys share the same owner, even for writes outside the app.
+model Enrolment {
+  teacherId String
+  groupId   String
+  studentId String
+  group     ClassGroup @relation(fields: [teacherId, groupId], references: [teacherId, id], onDelete: Cascade)
+  student   Student    @relation(fields: [teacherId, studentId], references: [teacherId, id], onDelete: Cascade)
+
+  @@id([teacherId, groupId, studentId])
+  @@index([teacherId, studentId])
 }
