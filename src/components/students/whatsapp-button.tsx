@@ -1,22 +1,11 @@
-
-"use client"
-
 import { MessageCircle } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { whatsappUrl } from "@/lib/utils"
 
 export function WhatsAppButton({ phone }: { phone: string }) {
     return (
-        <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 text-green-600 hover:text-green-700 hover:bg-green-50 shrink-0"
-            onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                window.open(`https://wa.me/91${phone.replace(/\D/g, '')}`, '_blank');
-            }}
-        >
+        <a href={whatsappUrl(phone)} target="_blank" rel="noopener noreferrer"
+            aria-label="Open WhatsApp" className="inline-flex p-2 rounded-lg text-emerald-600 hover:bg-emerald-500/10">
             <MessageCircle className="h-4 w-4" />
-        </Button>
+        </a>
     )
 }

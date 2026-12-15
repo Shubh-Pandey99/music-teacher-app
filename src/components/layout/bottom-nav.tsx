@@ -62,6 +62,7 @@ export function BottomNav() {
                         <Link
                             key={item.href}
                             href={item.href}
+                            aria-current={isActive ? "page" : undefined}
                             className={cn(
                                 "flex flex-col items-center justify-center gap-0.5 flex-1 h-full py-2 relative transition-colors duration-200",
                                 isActive ? item.activeColor : "text-muted-foreground/70 hover:text-foreground"
@@ -83,8 +84,8 @@ export function BottomNav() {
                             </div>
 
                             <span className={cn(
-                                "text-[9px] font-bold uppercase tracking-wide",
-                                isActive ? "opacity-100" : "opacity-50"
+                                "text-[11px] font-medium",
+                                isActive && "font-semibold"
                             )}>
                                 {item.name}
                             </span>

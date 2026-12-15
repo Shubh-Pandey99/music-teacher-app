@@ -8,7 +8,11 @@ export async function GET() {
     // Fetch all teacher data for backup
     const backupData = await prisma.teacher.findUnique({
         where: { id: session.user.id },
-        include: {
+        select: {
+            id: true,
+            name: true,
+            email: true,
+            createdAt: true,
             students: {
                 include: {
                     schedules: true,
@@ -27,6 +31,7 @@ export async function GET() {
 
     return new Response(json, {
         headers: {
+            "Cache-Control": "private, no-store",
             "Content-Type": "application/json",
             "Content-Disposition": `attachment; filename="backup-${new Date().toISOString()}.json"`,
         },

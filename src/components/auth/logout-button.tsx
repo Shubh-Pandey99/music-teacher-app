@@ -18,12 +18,11 @@ import {
 
 interface LogoutButtonProps {
     className?: string
-    variant?: "default" | "outline" | "ghost" | "secondary" | "destructive" | "link"
     hideText?: boolean
     children?: React.ReactNode
 }
 
-export function LogoutButton({ className, variant = "ghost", hideText = false, children }: LogoutButtonProps) {
+export function LogoutButton({ className, hideText = false, children }: LogoutButtonProps) {
     return (
         <AlertDialog>
             <AlertDialogTrigger asChild>

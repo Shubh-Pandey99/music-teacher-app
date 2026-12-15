@@ -15,25 +15,16 @@ export function MobileHeader() {
             <div className="relative flex h-14 items-center justify-between px-4">
                 {/* Logo */}
                 <div className="flex items-center gap-2">
-                    <div className="bg-gradient-to-br from-violet-500 to-purple-700 p-1.5 rounded-xl dark:shadow-[0_0_12px_rgba(139,92,246,0.4)]">
-                        <Music2 className="h-4 w-4 text-white" />
+                    <div className="bg-primary p-1.5 rounded-xl dark:shadow-[0_0_12px_rgba(139,92,246,0.4)]">
+                        <Music2 className="h-4 w-4 text-primary-foreground" />
                     </div>
                     <div>
-                        <span className="font-bold text-sm text-foreground tracking-tight">MusicPro</span>
-                        <span className="text-[9px] text-muted-foreground/60 uppercase tracking-widest ml-1.5">Manager</span>
+                        <span className="font-bold text-sm text-foreground tracking-tight">TeacherPro</span>
+                        <span className="text-[11px] text-muted-foreground uppercase tracking-widest ml-1.5">Studio</span>
                     </div>
                 </div>
 
                 <div className="flex items-center gap-2">
-                    {/* Music visualizer */}
-                    <div className="flex items-end gap-0.5 h-5 opacity-50 dark:opacity-70">
-                        <div className="music-bar" style={{ height: '40%' }} />
-                        <div className="music-bar" style={{ height: '90%' }} />
-                        <div className="music-bar" style={{ height: '60%' }} />
-                        <div className="music-bar" style={{ height: '100%' }} />
-                        <div className="music-bar" style={{ height: '50%' }} />
-                    </div>
-
                     {/* Theme toggle in mobile header */}
                     <ThemeToggle />
                 </div>

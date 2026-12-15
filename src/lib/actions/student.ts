@@ -3,18 +3,17 @@
 
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
-import { redirect } from "next/navigation"
 import { auth } from "@/auth"
 import { z } from "zod"
 
 const StudentSchema = z.object({
-    name: z.string().min(1, "Name is required"),
+    name: z.string().trim().min(1, "Name is required"),
     parentName: z.string().nullable().optional(),
     phone: z.string().nullable().optional(),
     monthlyFee: z.coerce.number().min(0, "Fee must be positive"),
-    monthlyQuota: z.coerce.number().min(1).max(31, "Quota cannot exceed days in a month").default(12),
-    joiningDate: z.string().nullable().optional(),
-    scheduleDays: z.array(z.string()).min(1, "Select at least one day"),
+    monthlyQuota: z.coerce.number().int().min(1).max(31, "Quota cannot exceed days in a month").default(12),
+    joiningDate: z.iso.date().nullable().optional(),
+    scheduleDays: z.array(z.enum(["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"])).min(1, "Select at least one day"),
 })
 
 export async function getStudents(query?: string, sort: string = "name") {
@@ -27,8 +26,8 @@ export async function getStudents(query?: string, sort: string = "name") {
                 teacherId: session.user.id,
                 OR: query
                     ? [
-                        { name: { contains: query } },
-                        { parentName: { contains: query } },
+                        { name: { contains: query, mode: "insensitive" } },
+                        { parentName: { contains: query, mode: "insensitive" } },
                     ]
                     : undefined,
             },
@@ -38,7 +37,7 @@ export async function getStudents(query?: string, sort: string = "name") {
         return students
     } catch (error) {
         console.error("getStudents Error:", error)
-        return []
+        throw error
     }
 }
 
@@ -57,11 +56,11 @@ export async function getStudent(id: string) {
         return student
     } catch (error) {
         console.error("getStudent Error:", error)
-        return null
+        throw error
     }
 }
 
-import { dateUtils, getAuthorizedSession, type ActionResponse } from "@/lib/action-utils"
+import { getAuthorizedSession, refreshClassViews, type ActionResponse } from "@/lib/action-utils"
 
 export async function createStudent(formData: FormData): Promise<ActionResponse> {
     try {
@@ -100,10 +99,11 @@ export async function createStudent(formData: FormData): Promise<ActionResponse>
         })
 
         revalidatePath("/students")
+        refreshClassViews()
         return { success: true }
-    } catch (error: any) {
+    } catch (error) {
         console.error("Failed to create student:", error)
-        return { success: false, error: error.message || "An unexpected error occurred while creating the student." }
+        return { success: false, error: "An unexpected error occurred while creating the student." }
     }
 }
 
@@ -151,11 +151,12 @@ export async function updateStudent(id: string, formData: FormData): Promise<Act
         })
 
         revalidatePath("/students")
+        refreshClassViews()
         revalidatePath(`/students/${id}`)
         return { success: true }
-    } catch (error: any) {
+    } catch (error) {
         console.error("Failed to update student:", error)
-        return { success: false, error: error.message || "An unexpected error occurred while updating the student." }
+        return { success: false, error: "An unexpected error occurred while updating the student." }
     }
 }
 
@@ -170,9 +171,10 @@ export async function deleteStudent(id: string): Promise<ActionResponse> {
 
         await prisma.student.delete({ where: { id } })
         revalidatePath("/students")
+        refreshClassViews()
         return { success: true }
-    } catch (error: any) {
+    } catch (error) {
         console.error("deleteStudent Error:", error)
-        return { success: false, error: error.message || "Failed to delete student" }
+        return { success: false, error: "Failed to delete student" }
     }
 }

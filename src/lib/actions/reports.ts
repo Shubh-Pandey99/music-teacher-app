@@ -11,7 +11,7 @@ export async function getMonthlyReport(month: number, year: number) {
         if (!session?.user?.id) return { reportData: [], summary: { totalCollected: 0, totalPending: 0 } }
 
         const startOfMonth = new Date(year, month, 1)
-        const endOfMonth = new Date(year, month + 1, 0, 23, 59, 59)
+        const endOfMonth = new Date(year, month + 1, 0, 23, 59, 59, 999)
 
         const allStudentsWithData = await prisma.student.findMany({
             where: { teacherId: session.user.id, isActive: true },
@@ -79,6 +79,6 @@ export async function getMonthlyReport(month: number, year: number) {
         }
     } catch (error) {
         console.error("getMonthlyReport Error:", error)
-        return { reportData: [], summary: { totalCollected: 0, totalPending: 0 } }
+        throw error
     }
 }

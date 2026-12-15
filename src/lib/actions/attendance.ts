@@ -3,8 +3,6 @@
 
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
-import { revalidatePath } from "next/cache"
-import { auth } from "@/auth"
 
 const attendanceStatusSchema = z.enum(["PRESENT", "ABSENT", "HOLIDAY", "CANCELLED"])
 
@@ -17,7 +15,7 @@ const upsertAttendanceSchema = z.object({
 
 
 
-import { dateUtils, getAuthorizedSession, type ActionResponse } from "@/lib/action-utils"
+import { dateUtils, getAuthorizedSession, refreshClassViews, type ActionResponse } from "@/lib/action-utils"
 
 
 export async function getAttendanceByDate(date: Date) {
@@ -40,7 +38,7 @@ export async function getAttendanceByDate(date: Date) {
 
         const attendance = await prisma.attendance.findMany({
             where: {
-                student: { teacherId: session.user.id },
+                student: { teacherId: session.user.id, isActive: true },
                 date: {
                     gte: startOfDay,
                     lte: endOfDay,
@@ -67,9 +65,9 @@ export async function getAttendanceByDate(date: Date) {
         })
 
         return { success: true, students, attendance, monthlyCounts: countsMap }
-    } catch (error: any) {
+    } catch (error) {
         console.error("getAttendanceByDate Error:", error)
-        return { success: false, error: error.message || "Failed to load attendance data", students: [], attendance: [], monthlyCounts: {} }
+        return { success: false, error: "Failed to load attendance data", students: [], attendance: [], monthlyCounts: {} }
     }
 }
 
@@ -147,10 +145,10 @@ export async function upsertAttendance(rawStudentId: string, rawDate: Date, rawS
             },
         })
 
-        revalidatePath("/attendance")
+        refreshClassViews()
         return { success: true }
-    } catch (error: any) {
+    } catch (error) {
         console.error("Attendance Error:", error)
-        return { success: false, error: error.message || "Something went wrong" }
+        return { success: false, error: "Something went wrong" }
     }
 }

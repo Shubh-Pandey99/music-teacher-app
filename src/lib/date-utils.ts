@@ -47,3 +47,10 @@ export const dateUtils = {
         }
     }
 }
+
+export function reportPeriod(month?: string, year?: string, now = new Date()) {
+    return {
+        currentMonth: month && /^(?:[0-9]|1[01])$/.test(month) ? Number(month) : now.getMonth(),
+        currentYear: year && /^[1-9][0-9]{3}$/.test(year) ? Number(year) : now.getFullYear(),
+    }
+}

@@ -34,7 +34,7 @@ export async function getDashboardStats() {
         // 2. Today's Attendance count
         const presentToday = await prisma.attendance.count({
             where: {
-                student: { teacherId: session.user.id },
+                student: { teacherId: session.user.id, isActive: true },
                 date: { gte: today, lt: tomorrow },
                 status: "PRESENT",
             },
@@ -92,8 +92,8 @@ export async function getDashboardStats() {
 
         const recordsForAlerts = await prisma.attendance.findMany({
             where: {
-                student: { teacherId: session.user.id },
-                date: { gte: twoWeeksAgo, lt: today },
+                student: { teacherId: session.user.id, isActive: true },
+                date: { gte: twoWeeksAgo, lt: tomorrow },
             },
             orderBy: { date: 'desc' },
             select: { studentId: true, status: true }
@@ -131,6 +131,6 @@ export async function getDashboardStats() {
         }
     } catch (error) {
         console.error("getDashboardStats Error:", error)
-        return null
+        throw error
     }
 }

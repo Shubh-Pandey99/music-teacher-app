@@ -2,16 +2,15 @@
 "use server"
 
 import { prisma } from "@/lib/prisma"
-import { revalidatePath } from "next/cache"
 import { auth } from "@/auth"
 import { z } from "zod"
-import { dateUtils, getAuthorizedSession, type ActionResponse } from "@/lib/action-utils"
+import { dateUtils, getAuthorizedSession, refreshClassViews, type ActionResponse } from "@/lib/action-utils"
 
 const PaymentSchema = z.object({
     studentId: z.string(),
     amount: z.coerce.number().min(0.01),
-    monthPaidFor: z.string(), // ISO Date string for first of month
-    notes: z.string().optional(),
+    monthPaidFor: z.iso.date().refine(value => value.endsWith("-01")),
+    notes: z.string().nullish(),
 })
 
 
@@ -67,7 +66,7 @@ export async function getFeeStatus(month: number, year: number) {
         })
     } catch (error) {
         console.error("getFeeStatus Error:", error)
-        return []
+        throw error
     }
 }
 
@@ -120,12 +119,12 @@ export async function addPayment(formData: FormData): Promise<ActionResponse> {
             },
         })
 
-        revalidatePath("/fees")
-        revalidatePath("/dashboard")
+        refreshClassViews()
+
         return { success: true }
-    } catch (error: any) {
+    } catch (error) {
         console.error("addPayment Error:", error)
-        return { success: false, error: error.message || "Failed to add payment" }
+        return { success: false, error: "Failed to add payment" }
     }
 }
 
@@ -154,7 +153,7 @@ export async function getRecentPayments(limit = 10) {
         })
     } catch (error) {
         console.error("getRecentPayments Error:", error)
-        return []
+        throw error
     }
 }
 
@@ -175,11 +174,11 @@ export async function deletePayment(paymentId: string): Promise<ActionResponse> 
             where: { id: paymentId }
         })
 
-        revalidatePath("/fees")
-        revalidatePath("/dashboard")
+        refreshClassViews()
+
         return { success: true }
-    } catch (error: any) {
+    } catch (error) {
         console.error("deletePayment Error:", error)
-        return { success: false, error: error.message || "Failed to delete payment" }
+        return { success: false, error: "Failed to delete payment" }
     }
 }

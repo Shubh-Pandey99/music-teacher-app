@@ -1,7 +1,6 @@
 
 "use client"
 
-import { Input } from "@/components/ui/input"
 import { Search, Plus, ListFilter } from "lucide-react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useTransition } from "react"
@@ -45,7 +44,7 @@ export function StudentListHeader() {
             <div className="relative flex-1">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/50" />
                 <input
-                    placeholder="Search students..."
+                    aria-label="Search students" placeholder="Search students..."
                     className="w-full h-11 pl-10 pr-4 rounded-xl text-sm font-medium placeholder:text-muted-foreground/40 outline-none transition-all duration-200 input-premium"
                     defaultValue={searchParams.get("q")?.toString()}
                     onChange={(e) => handleSearch(e.target.value)}

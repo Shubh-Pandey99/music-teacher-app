@@ -1,3 +1,4 @@
+import { reportPeriod } from "@/lib/date-utils"
 
 import { getMonthlyReport } from "@/lib/actions/reports"
 import { ReportsView } from "@/components/reports/reports-view"
@@ -11,12 +12,10 @@ export default async function ReportsPage({
     searchParams: Promise<{ month?: string; year?: string }>
 }) {
     const { month, year } = await searchParams
-    const now = new Date()
-    const currentMonth = month ? parseInt(month) : now.getMonth()
-    const currentYear = year ? parseInt(year) : now.getFullYear()
+    const { currentMonth, currentYear } = reportPeriod(month, year)
+
 
     const { reportData, summary } = await getMonthlyReport(currentMonth, currentYear)
-        .catch(() => ({ reportData: [], summary: { totalCollected: 0, totalPending: 0 } }))
 
     // Prev/Next month navigation
     const prevMonth = currentMonth === 0 ? 11 : currentMonth - 1
@@ -45,6 +44,7 @@ export default async function ReportsPage({
                 {/* Month Navigator */}
                 <div className="flex items-center gap-1 rounded-2xl p-1 border border-border bg-card shadow-sm">
                     <Link
+                        aria-label="Previous month"
                         href={`/reports?month=${prevMonth}&year=${prevYear}`}
                         className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-white/5 transition-all"
                     >
@@ -54,6 +54,7 @@ export default async function ReportsPage({
                         {format(new Date(currentYear, currentMonth, 1), "MMMM yyyy")}
                     </span>
                     <Link
+                        aria-label="Next month"
                         href={`/reports?month=${nextMonth}&year=${nextYear}`}
                         className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-white/5 transition-all"
                     >

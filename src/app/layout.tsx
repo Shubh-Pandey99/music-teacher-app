@@ -1,18 +1,12 @@
 import type { Metadata, Viewport } from "next"
-import { Inter } from "next/font/google"
 import "./globals.css"
-import { cn } from "@/lib/utils"
 import { NavigationWrapper } from "@/components/layout/navigation-wrapper"
 import { ThemeProvider } from "@/components/layout/theme-provider"
 import { Toaster } from "sonner"
 
-const inter = Inter({
-    subsets: ["latin"],
-    variable: "--font-sans",
-})
 
 export const metadata: Metadata = {
-    title: "MusicPro Manager",
+    title: "TeacherPro",
     description: "The all-in-one studio management platform for music teachers",
     keywords: ["music teacher", "student management", "attendance tracking", "fee management"],
 }
@@ -20,7 +14,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
     width: "device-width",
     initialScale: 1,
-    maximumScale: 1,
 }
 
 export default function RootLayout({
@@ -28,10 +21,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
     return (
         <html lang="en" suppressHydrationWarning>
-            <body className={cn(inter.variable, "antialiased min-h-screen bg-background font-sans")}>
+            <body className="antialiased min-h-screen bg-background font-sans">
                 <ThemeProvider
                     attribute="class"
-                    defaultTheme="dark"
+                    defaultTheme="light"
                     enableSystem={false}
                     disableTransitionOnChange={false}
                 >

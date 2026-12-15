@@ -15,11 +15,11 @@ export function NavigationWrapper({ children }: { children: React.ReactNode }) {
         <div className="flex min-h-screen w-full flex-col md:flex-row">
             {!isPublicPage && <SideNav />}
             <div className={cn(
-                "flex flex-col w-full",
+                "flex flex-col min-w-0 flex-1",
                 !isPublicPage && "pb-20 md:pb-0"
             )}>
                 {!isPublicPage && <MobileHeader />}
-                <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+                <main className={cn("flex-1", !isPublicPage && "p-4 md:p-6 lg:p-8")}>
                     {children}
                 </main>
             </div>
