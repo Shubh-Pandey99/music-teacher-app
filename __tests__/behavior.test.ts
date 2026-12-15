@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest"
 import { createStudent } from "../src/lib/actions/student"
 import { prisma } from "../src/lib/prisma"
 
-// Mock dependencies
+vi.mock("@/auth", () => ({ auth: vi.fn() }))
 vi.mock("../src/lib/prisma", () => ({
     prisma: {
         student: {
@@ -13,9 +13,7 @@ vi.mock("../src/lib/prisma", () => ({
 
 vi.mock("../src/lib/action-utils", () => ({
     getAuthorizedSession: vi.fn(() => Promise.resolve({ user: { id: "teacher-1" } })),
-    dateUtils: {
-        normalizeToUTC: vi.fn((d) => d),
-    }
+    refreshClassViews: vi.fn(),
 }))
 
 vi.mock("next/cache", () => ({

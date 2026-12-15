@@ -40,12 +40,10 @@ export function PaymentHistory({ payments }: { payments: Payment[] }) {
                     </div>
                     <div>
                         <h3 className="font-bold text-sm">Recent Transactions</h3>
-                        <p className="text-[10px] text-muted-foreground/60">{payments.length} records</p>
+                        <p className="text-[11px] text-muted-foreground">{payments.length} records</p>
                     </div>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40">
-                    Live
-                </span>
+
             </div>
 
             <div className="divide-y divide-border/40 max-h-[440px] overflow-y-auto">
@@ -60,10 +58,10 @@ export function PaymentHistory({ payments }: { payments: Payment[] }) {
 
                         <div className="flex-1 min-w-0">
                             <p className="font-semibold text-sm">{payment.student.name}</p>
-                            <p className="text-[11px] text-muted-foreground/70">{format(new Date(payment.monthPaidFor), "MMM yyyy")}</p>
-                            <p className="text-[10px] text-muted-foreground/50">{format(new Date(payment.date), "dd MMM, h:mm a")}</p>
+                            <p className="text-[11px] text-muted-foreground">{new Date(payment.monthPaidFor).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" })}</p>
+                            <p className="text-[11px] text-muted-foreground">{format(new Date(payment.date), "dd MMM, h:mm a")}</p>
                             {payment.notes && (
-                                <p className="text-[10px] text-muted-foreground/40 italic mt-0.5 truncate">&ldquo;{payment.notes}&rdquo;</p>
+                                <p className="text-[11px] text-muted-foreground italic mt-0.5 truncate">&ldquo;{payment.notes}&rdquo;</p>
                             )}
                         </div>
 
@@ -78,7 +76,8 @@ export function PaymentHistory({ payments }: { payments: Payment[] }) {
                             <AlertDialog>
                                 <AlertDialogTrigger asChild>
                                     <button
-                                        className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-muted-foreground/50 hover:text-red-500 hover:bg-red-500/10 transition-all"
+                                        aria-label={`Delete payment for ${payment.student.name}`}
+                                        className="p-1.5 rounded-lg text-muted-foreground hover:text-red-500 hover:bg-red-500/10 transition-all"
                                         disabled={deletingId === payment.id}
                                     >
                                         {deletingId === payment.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}

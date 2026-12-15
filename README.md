@@ -1,45 +1,50 @@
-<div align="center">
+# TeacherPro
 
-# 🎓 TeacherPro — SaaS Platform
+[Open TeacherPro](https://dynamic-filament.vercel.app/) · [Deployment guide](DEPLOYMENT.md)
 
-![Status](https://img.shields.io/badge/Status-Active-brightgreen?style=for-the-badge)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=next.js&logoColor=white)
-![Prisma](https://img.shields.io/badge/Prisma-2D3748?style=for-the-badge&logo=prisma&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
+TeacherPro helps independent music teachers manage a weekly roster, mark attendance and track fees in Indian rupees.
 
-**A professional SaaS application designed for teachers to securely manage student attendance, track performance, and streamline classroom operations.**
+## How it works
 
-👉 **Live App:** [View Project](https://dynamic-filament.vercel.app/)
+1. Create a teacher account. Add a student, their joining date, weekly lesson days, fee and class quota.
+2. Mark students present or absent on the attendance calendar. The dashboard shows the day’s schedule, class progress, repeated absences and current dues.
+3. Record payments manually, including partial and advance payments. Each entry has a payment month and optional notes.
+4. Use Reports to see monthly attendance and payments and download a CSV. Signed-in teachers can download their own [JSON backup](https://dynamic-filament.vercel.app/api/backup).
 
-</div>
+### Reading the numbers
 
----
+A cycle begins with its first attended lesson. With a quota of 12 and a fee of ₹1,200, lessons 1–12 cost ₹1,200 in total. Lesson 13 starts the next cycle. A student with 13 attended lessons and ₹1,500 paid owes ₹900.
 
-## ✨ Features
+The month selector filters attendance and the amounts assigned to that month. Current dues and cycle progress include all recorded history. Attendance percentage uses present and absent marks only. The app applies each student's current fee and quota to their history.
 
-- 🗓️ **Attendance Management** — Mark and track daily student attendance with a clean, dynamic calendar UI.
-- 👨‍🎓 **Student Profiles** — Comprehensive individual student records displaying performance history, session notes, and long-term progress.
-- 📊 **Analytics Dashboard** — Visual insights into attendance trends, performance metrics, and class-wide statistics utilizing modern charting libraries.
-- 📋 **Session Notes** — Write, edit, and organize per-session notes and lesson progress for each student.
-- 🔐 **Secure Auth** — Robust, session-based teacher authentication and protected student data views.
+## Local development
 
----
+Use Node.js 24, npm and a dedicated PostgreSQL database. Create a local `.env` file with `DATABASE_URL` and `AUTH_SECRET`. Generate the secret with `openssl rand -base64 32`.
 
-## 🛠️ Architecture & Tech Stack
+For a fresh database, run the following commands from the repository root. For an existing database, follow the [baseline procedure](DEPLOYMENT.md#existing-database-created-with-db-push) first.
 
-| Layer | Technology |
-|-------|-----------|
-| **Framework** | [Next.js 14](https://nextjs.org/) (App Router) |
-| **Language** | [TypeScript](https://www.typescriptlang.org/) |
-| **Database ORM** | [Prisma](https://www.prisma.io/) |
-| **Styling** | [Tailwind CSS](https://tailwindcss.com/) |
-| **Authentication** | [NextAuth.js](https://next-auth.js.org/) |
-| **Deployment** | [Vercel](https://vercel.com/) |
+```sh
+npm ci
+npx prisma migrate deploy
+npm run dev
+```
 
----
+Open [localhost:3000](http://localhost:3000) and sign up. Optional sample data requires explicit `SEED_EMAIL` and `SEED_PASSWORD` values and a disposable database. Run `npx prisma db seed` once.
 
-<div align="center">
-  Made with ❤️ by <b>Shubh Pandey</b><br/>
-  <a href="https://linkedin.com/in/shubhpandey9">LinkedIn</a> • <a href="https://github.com/Shubh-Pandey99">GitHub</a>
-</div>
+## Development checks
+
+```sh
+npm run lint
+npm test
+npx prisma validate
+npm run build
+```
+
+## Code map
+
+- [App Router](src/app) contains public pages, teacher views, authentication handlers and the backup route.
+- [Server actions](src/lib/actions) handle roster changes, attendance, fees and reports. [Auth.js](src/auth.ts) verifies credentials and [the proxy](src/proxy.ts) handles page access.
+- [Components](src/components) contain shared navigation, forms and tables.
+- [Prisma schema](prisma/schema.prisma) defines teacher, student, schedule, attendance and payment records.
+
+Built with Next.js 16, React 19, TypeScript, Tailwind CSS 4, Auth.js v5 beta, Prisma 6 and PostgreSQL. [Package versions](package.json) · [Shubh Pandey](https://github.com/Shubh-Pandey99)

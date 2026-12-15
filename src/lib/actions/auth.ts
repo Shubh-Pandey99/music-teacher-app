@@ -8,14 +8,14 @@ import { rateLimit } from "@/lib/rate-limit"
 import { getClientIp } from "@/lib/action-utils"
 
 const signupSchema = z.object({
-    name: z.string().min(2, "Name must be at least 2 characters"),
-    email: z.string().email("Invalid email address"),
+    name: z.string().trim().min(2, "Name must be at least 2 characters"),
+    email: z.string().trim().email("Invalid email address"),
     password: z.string().min(8, "Password must be at least 8 characters"),
 })
 
 function getSignupErrorMessage(error: unknown) {
     if (error instanceof Prisma.PrismaClientInitializationError) {
-        return "Database connection failed. Please verify DATABASE_URL in your deployment settings."
+        return "Signup is unavailable. Please try again later."
     }
 
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
@@ -69,7 +69,6 @@ export async function signup(formData: FormData) {
 
         if (existingUser) {
             // User enumeration protection: Generic error
-            console.warn(`Signup attempt for existing email: ${email}`)
             return {
                 success: false as const,
                 error: "Unable to create account. Please check your details and try again.",

@@ -1,9 +1,10 @@
 import { auth } from "@/auth"
+import { revalidatePath } from "next/cache"
 import { headers } from "next/headers"
 
 export { dateUtils } from "./date-utils"
 
-export type ActionResponse<T = any> = {
+export type ActionResponse<T = unknown> = {
     success: boolean
     data?: T
     error?: string
@@ -33,3 +34,9 @@ export async function getAuthorizedSession() {
     return session as { user: { id: string } } & typeof session
 }
 
+
+export function refreshClassViews() {
+    for (const path of ["/dashboard", "/attendance", "/fees", "/reports"]) {
+        revalidatePath(path)
+    }
+}

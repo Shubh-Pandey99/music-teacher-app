@@ -1,4 +1,6 @@
+import { reportPeriod } from "@/lib/date-utils"
 
+import { Metric } from "@/components/metric"
 import { getFeeStatus, getRecentPayments } from "@/lib/actions/fees"
 import { AddPaymentDialog } from "@/components/fees/add-payment-dialog"
 import { PaymentHistory } from "@/components/fees/payment-history"
@@ -10,9 +12,8 @@ export default async function FeesPage({
     searchParams,
 }: { searchParams: Promise<{ month?: string; year?: string }> }) {
     const { month, year } = await searchParams
-    const now = new Date()
-    const currentMonth = month ? (parseInt(month) || now.getMonth()) : now.getMonth()
-    const currentYear  = year  ? (parseInt(year)  || now.getFullYear()) : now.getFullYear()
+    const { currentMonth, currentYear } = reportPeriod(month, year)
+
 
     let studentStatuses: Awaited<ReturnType<typeof getFeeStatus>> = []
     let recentPayments: Awaited<ReturnType<typeof getRecentPayments>> = []
@@ -57,22 +58,17 @@ export default async function FeesPage({
                     </div>
                     <p className="text-sm text-muted-foreground mt-0.5 ml-9">{monthName}</p>
                 </div>
-                <AddPaymentDialog students={studentStatuses} />
+                <AddPaymentDialog
+                    key={monthName}
+                    initialMonth={format(new Date(currentYear, currentMonth, 1), "yyyy-MM")}
+                    students={studentStatuses.map(({ id, name, monthlyFee, remaining }) => ({ id, name, monthlyFee, remaining }))}
+                />
             </div>
 
             {/* Summary */}
             <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 animate-float-up stagger-1">
-                {[
-                    { label: "Collected", value: `₹${Number(totalCollected).toLocaleString()}`, sub: "Payments received", icon: TrendingUp, gradient: 'linear-gradient(135deg, oklch(0.52 0.18 160), oklch(0.44 0.20 185))', shadow: 'oklch(0.52 0.18 160 / 0.25)' },
-                    { label: "Pending",   value: `₹${Number(totalPending).toLocaleString()}`,   sub: "Outstanding dues",  icon: TrendingDown, gradient: 'linear-gradient(135deg, oklch(0.60 0.19 85),  oklch(0.53 0.20 60))',  shadow: 'oklch(0.60 0.19 85  / 0.25)' },
-                ].map((c) => (
-                    <div key={c.label} className="relative overflow-hidden rounded-2xl p-5 text-white card-hover" style={{ background: c.gradient, boxShadow: `0 6px 24px ${c.shadow}` }}>
-                        <div className="absolute top-3 right-3 opacity-10"><c.icon className="h-14 w-14" /></div>
-                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/70 mb-1">{c.label}</p>
-                        <div className="text-2xl sm:text-3xl font-black tracking-tight">{c.value}</div>
-                        <p className="text-xs text-white/60 mt-1">{c.sub}</p>
-                    </div>
-                ))}
+                <Metric icon={TrendingUp} label="Collected" value={`₹${totalCollected.toLocaleString("en-IN")}`} detail="For the selected month" />
+                <Metric icon={TrendingDown} label="Pending" value={`₹${totalPending.toLocaleString("en-IN")}`} detail="Across all cycles" />
             </div>
 
             {/* Main grid */}
@@ -80,7 +76,7 @@ export default async function FeesPage({
 
                 {/* Student Status */}
                 <div className="space-y-2 animate-float-up stagger-2">
-                    <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/50 ml-0.5">Student Status</p>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground ml-0.5">Student Status</p>
                     {studentStatuses.map((student) => {
                         const isPaid    = student.status === "PAID"
                         const isPartial = student.status === "PARTIAL"
@@ -114,7 +110,7 @@ export default async function FeesPage({
                                 </div>
 
                                 <span className={cn(
-                                    "text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-lg border shrink-0 ml-2",
+                                    "text-[11px] font-bold uppercase tracking-wider px-2 py-1 rounded-lg border shrink-0 ml-2",
                                     isPaid    && "text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/40",
                                     isPartial && "text-amber-700  dark:text-amber-400  bg-amber-50  dark:bg-amber-950/30  border-amber-200  dark:border-amber-800/40",
                                     !isPaid && !isPartial && "text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800/40"

@@ -22,13 +22,13 @@ import { addPayment } from "@/lib/actions/fees"
 import { toast } from "sonner"
 import { Plus, Loader2 } from "lucide-react"
 
-export function AddPaymentDialog({ students }: { students: { id: string; name: string; monthlyFee: number; remaining: number }[] }) {
+export function AddPaymentDialog({ students, initialMonth }: { initialMonth: string; students: { id: string; name: string; monthlyFee: number; remaining: number }[] }) {
     const [open, setOpen] = useState(false)
     const [isPending, startTransition] = useTransition()
 
     const [selectedStudent, setSelectedStudent] = useState("")
     const [amount, setAmount] = useState("")
-    const [month, setMonth] = useState(new Date().toISOString().slice(0, 7))
+    const [month, setMonth] = useState(initialMonth)
     const [notes, setNotes] = useState("")
 
     const selectedInfo = students.find(s => s.id === selectedStudent)
@@ -50,6 +50,8 @@ export function AddPaymentDialog({ students }: { students: { id: string; name: s
             if (result.success) {
                 toast.success("Payment recorded! 💰")
                 setOpen(false)
+                setSelectedStudent("")
+                setMonth(initialMonth)
                 setAmount("")
                 setNotes("")
             } else {

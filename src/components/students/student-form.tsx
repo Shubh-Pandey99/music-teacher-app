@@ -22,13 +22,13 @@ import { createStudent, updateStudent } from "@/lib/actions/student"
 import { toast } from "sonner"
 
 const formSchema = z.object({
-    name: z.string().min(2, {
-        message: "Name must be at least 2 characters.",
+    name: z.string().trim().min(1, {
+        message: "Name must be at least 1 character.",
     }),
     parentName: z.string().optional(),
     phone: z.string().optional(),
     monthlyFee: z.coerce.number().min(0),
-    monthlyQuota: z.coerce.number().min(1).max(31, "Quota cannot exceed 31 days"),
+    monthlyQuota: z.coerce.number().int().min(1).max(31, "Quota cannot exceed 31 days"),
     joiningDate: z.string().optional(),
     scheduleDays: z.array(z.string()).refine((value) => value.length > 0, {
         message: "You have to select at least one day.",
@@ -166,7 +166,7 @@ export function StudentForm({ student, isEditing = false }: StudentFormProps) {
                         <FormItem>
                             <FormLabel>Phone Number</FormLabel>
                             <FormControl>
-                                <Input placeholder="+1 234 567 890" {...field} />
+                                <Input placeholder="+91 98765 43210" {...field} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>

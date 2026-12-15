@@ -59,7 +59,7 @@ export async function StudentList({ query, sort }: { query?: string; sort?: stri
                 const grad = AVATAR_GRADIENTS[idx % AVATAR_GRADIENTS.length]
 
                 return (
-                    <Link href={`/students/${student.id}`} key={student.id} prefetch={false}>
+                    <div key={student.id} className="relative">
                         <div className="rounded-2xl p-4 border border-border bg-card card-hover group cursor-pointer transition-all">
 
                             {/* Header */}
@@ -73,15 +73,15 @@ export async function StudentList({ query, sort }: { query?: string; sort?: stri
                                             {student.name}
                                         </h3>
                                         {student.parentName && (
-                                            <p className="text-[11px] text-muted-foreground/70 truncate">{student.parentName}</p>
+                                            <p className="text-[11px] text-muted-foreground truncate">{student.parentName}</p>
                                         )}
                                     </div>
                                 </div>
 
                                 <Badge
                                     className={student.isActive
-                                        ? "text-[9px] font-bold shrink-0 border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 hover:bg-emerald-100"
-                                        : "text-[9px] font-bold shrink-0"
+                                        ? "text-[11px] font-bold shrink-0 border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 hover:bg-emerald-100"
+                                        : "text-[11px] font-bold shrink-0"
                                     }
                                     variant={student.isActive ? "outline" : "secondary"}
                                 >
@@ -97,35 +97,35 @@ export async function StudentList({ query, sort }: { query?: string; sort?: stri
                                         <span className="text-xs truncate">{student.phone || "No phone"}</span>
                                     </div>
                                     {student.phone && (
-                                        <div onClick={e => e.preventDefault()} className="shrink-0">
+                                        <div className="relative z-10 shrink-0">
                                             <WhatsAppButton phone={student.phone} />
                                         </div>
                                     )}
                                 </div>
 
                                 <div className="flex items-center gap-1.5">
-                                    <Calendar className="h-3 w-3 shrink-0 text-muted-foreground/60" />
+                                    <Calendar className="h-3 w-3 shrink-0 text-muted-foreground" />
                                     <div className="flex gap-1 flex-wrap">
                                         {scheduleDaysArr.length > 0 ? scheduleDaysArr.map(day => (
                                             <span
                                                 key={day}
-                                                className="text-[10px] font-bold px-1.5 py-0.5 rounded-md text-violet-700 dark:text-violet-300 bg-violet-100 dark:bg-violet-900/30 border border-violet-200 dark:border-violet-800/40"
+                                                className="text-[11px] font-bold px-1.5 py-0.5 rounded-md text-violet-700 dark:text-violet-300 bg-violet-100 dark:bg-violet-900/30 border border-violet-200 dark:border-violet-800/40"
                                             >
                                                 {DAY_SHORT[day] || day}
                                             </span>
                                         )) : (
-                                            <span className="text-xs text-muted-foreground/50">No schedule</span>
+                                            <span className="text-xs text-muted-foreground">No schedule</span>
                                         )}
                                     </div>
                                 </div>
                             </div>
 
                             <div className="mt-3 pt-2.5 border-t border-border/50 flex items-center justify-between">
-                                <span className="text-[10px] text-muted-foreground/40">View profile</span>
+                                <Link href={`/students/${student.id}`} aria-label={`View profile for ${student.name}`} className="text-xs text-muted-foreground after:absolute after:inset-0" prefetch={false}>View profile</Link>
                                 <span className="text-primary/50 group-hover:text-primary group-hover:translate-x-0.5 transition-all text-sm">→</span>
                             </div>
                         </div>
-                    </Link>
+                    </div>
                 )
             })}
         </div>
