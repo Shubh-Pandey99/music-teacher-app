@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest"
 import { createStudent } from "../src/lib/actions/student"
 import { prisma } from "../src/lib/prisma"
 
-// Mock dependencies
+vi.mock("@/auth", () => ({ auth: vi.fn() }))
 vi.mock("../src/lib/prisma", () => ({
     prisma: {
         student: {
