@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Music2 } from "lucide-react"
+import { BookOpen } from "lucide-react"
 import { LogoutButton } from "../auth/logout-button"
 import { ThemeToggle } from "./theme-toggle"
 import { sections, currentSection } from "./navigation"
@@ -13,7 +13,7 @@ export function SideNav() {
         <aside className="hidden md:flex sticky top-0 h-dvh w-52 lg:w-60 shrink-0 flex-col border-r bg-card/70 backdrop-blur-xl p-4">
             <div className="flex items-center justify-between pl-2">
                 <Link href="/dashboard" className="flex items-center gap-2 font-semibold tracking-tight">
-                    <Music2 size={19} /> TeacherPro
+                    <BookOpen size={19} /> TeacherPro
                 </Link>
                 <ThemeToggle />
             </div>

@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useTransition } from "react"
-import { Music2 } from "lucide-react"
+import { BookOpen } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -21,12 +21,12 @@ export function AccountPanel({ action, error, signup = false }: AccountProps) {
             <section className="glass w-full max-w-md rounded-xl p-6 sm:p-10">
                 <div className="flex items-center justify-between">
                     <Link href="/" className="flex items-center gap-2 font-semibold">
-                        <Music2 className="text-primary" /> TeacherPro
+                        <BookOpen className="text-primary" /> TeacherPro
                     </Link>
                     <ThemeToggle />
                 </div>
                 <h1 className="mt-10 mb-2 font-serif text-4xl tracking-tight">
-                    {signup ? "Set up your studio" : "Welcome back"}
+                    {signup ? "Create your workspace" : "Welcome back"}
                 </h1>
                 <p className="text-sm text-muted-foreground mb-8">
                     {signup ? "Create a teacher account to add your first student." : "Sign in to manage your classes and fees."}

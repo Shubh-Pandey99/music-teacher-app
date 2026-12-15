@@ -61,9 +61,10 @@ interface Student {
 interface StudentFormProps {
     student?: Student
     isEditing?: boolean
+    defaults?: { defaultFee: number; defaultQuota: number } | null
 }
 
-export function StudentForm({ student, isEditing = false }: StudentFormProps) {
+export function StudentForm({ student, defaults, isEditing = false }: StudentFormProps) {
     const [isPending, startTransition] = useTransition()
 
     const defaultValues: DefaultValues<FormValues> = student
@@ -80,8 +81,8 @@ export function StudentForm({ student, isEditing = false }: StudentFormProps) {
             name: "",
             parentName: "",
             phone: "",
-            monthlyFee: 0,
-            monthlyQuota: 12,
+            monthlyFee: defaults?.defaultFee ?? 0,
+            monthlyQuota: defaults?.defaultQuota ?? 12,
             joiningDate: new Date().toISOString().split('T')[0],
             scheduleDays: [],
         }
@@ -177,7 +178,7 @@ export function StudentForm({ student, isEditing = false }: StudentFormProps) {
                     name="monthlyFee"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Monthly Fee (₹)</FormLabel>
+                            <FormLabel>Fee per cycle (₹)</FormLabel>
                             <FormControl>
                                 <Input type="number" {...field} />
                             </FormControl>
@@ -190,12 +191,12 @@ export function StudentForm({ student, isEditing = false }: StudentFormProps) {
                     name="monthlyQuota"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Monthly Class Limit</FormLabel>
+                            <FormLabel>Classes per cycle</FormLabel>
                             <FormControl>
                                 <Input type="number" {...field} />
                             </FormControl>
                             <FormDescription>
-                                Default is 12 classes per month.
+                                A new fee is due when the next cycle starts.
                             </FormDescription>
                             <FormMessage />
                         </FormItem>
@@ -211,7 +212,7 @@ export function StudentForm({ student, isEditing = false }: StudentFormProps) {
                                 <Input type="date" {...field} />
                             </FormControl>
                             <FormDescription>
-                                Billing cycles will start from this day each month.
+                                Attendance can start on this date.
                             </FormDescription>
                             <FormMessage />
                         </FormItem>

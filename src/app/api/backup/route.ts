@@ -1,4 +1,5 @@
 import { auth } from "@/auth"
+import { getWorkspace } from "@/lib/workspace"
 import { prisma } from "@/lib/prisma"
 
 export async function GET() {
@@ -27,7 +28,8 @@ export async function GET() {
         return new Response("No data found", { status: 404 })
     }
 
-    const json = JSON.stringify(backupData, null, 2)
+    const workspace = await getWorkspace()
+    const json = JSON.stringify({ ...backupData, workspace }, null, 2)
 
     return new Response(json, {
         headers: {

@@ -30,7 +30,18 @@ model Teacher {
   password  String
   name      String?
   students  Student[]
+  workspace Workspace?
   createdAt DateTime  @default(now())
+}
+
+// The owner's existing ID also scopes the roster during the single-owner phase.
+model Workspace {
+  teacherId    String   @id
+  owner        Teacher  @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  name         String
+  defaultFee   Int      @default(0)
+  defaultQuota Int      @default(12)
+  updatedAt    DateTime @updatedAt
 }
 
 model Student {

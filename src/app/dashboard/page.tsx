@@ -1,16 +1,24 @@
 import Link from "next/link"
 import { ArrowUpRight, Banknote, UserCheck, Users } from "lucide-react"
+import { getWorkspace } from "@/lib/workspace"
 import { Metric } from "@/components/metric"
 import { getDashboardStats } from "@/lib/actions/dashboard"
 
 export default async function DashboardPage() {
-    const stats = await getDashboardStats()
+    const [stats, workspace] = await Promise.all([getDashboardStats(), getWorkspace()])
     if (!stats) return <p>Sign in to view your dashboard.</p>
 
     return (
         <div className="mx-auto max-w-7xl space-y-6">
             <header className="flex flex-wrap items-center justify-between gap-4">
-                <h1 className="text-3xl font-semibold tracking-tight">Dashboard</h1>
+                <div className="min-w-0 space-y-1">
+                    <h1 className="break-words text-3xl font-semibold tracking-tight">{workspace?.name ?? "Dashboard"}</h1>
+                    {workspace !== undefined && (
+                        <Link href="/workspace" className="text-sm text-muted-foreground underline underline-offset-4">
+                            {workspace ? "Workspace settings" : "Set up your workspace"}
+                        </Link>
+                    )}
+                </div>
                 <Link href="/attendance" className="studio-action">Take attendance <ArrowUpRight size={16} /></Link>
             </header>
             <div className="metric-row sm:grid-cols-3">

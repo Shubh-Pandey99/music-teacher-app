@@ -8,7 +8,7 @@ export const authConfig = {
     callbacks: {
         authorized({ auth, request: { nextUrl } }) {
             const isLoggedIn = !!auth?.user
-            const protectedRoutes = ['/dashboard', '/attendance', '/students', '/fees', '/reports']
+            const protectedRoutes = ['/dashboard', '/attendance', '/students', '/fees', '/reports', '/workspace']
             const isProtectedRoute = protectedRoutes.some(route => nextUrl.pathname.startsWith(route))
             const isAuthRoute = nextUrl.pathname.startsWith('/login') || nextUrl.pathname.startsWith('/signup')
             const isRootPage = nextUrl.pathname === '/'

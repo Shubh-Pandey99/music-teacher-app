@@ -53,7 +53,7 @@ export default async function StudentProfilePage({ params }: { params: Promise<{
                     </CardHeader>
                     <CardContent className="space-y-2">
                         <div>
-                            <span className="font-medium">Monthly Fee:</span> ₹{student.monthlyFee}
+                            <span className="font-medium">Fee per cycle:</span> ₹{student.monthlyFee}
                         </div>
                         <div>
                             <span className="font-medium">Schedule:</span> {schedule.join(", ")}

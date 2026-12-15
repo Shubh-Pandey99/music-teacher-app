@@ -1,7 +1,7 @@
 
 import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
-import { Phone, Calendar, Music2 } from "lucide-react"
+import { Phone, Calendar, BookOpen } from "lucide-react"
 import { getStudents } from "@/lib/actions/student"
 import { WhatsAppButton } from "./whatsapp-button"
 
@@ -25,10 +25,10 @@ export async function StudentList({ query, sort }: { query?: string; sort?: stri
         return (
             <div className="flex flex-col items-center justify-center py-20 text-center">
                 <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-4">
-                    <Music2 className="h-7 w-7 text-primary/60" />
+                    <BookOpen className="h-7 w-7 text-primary/60" />
                 </div>
                 <h3 className="text-lg font-semibold mb-1">No students found</h3>
-                <p className="text-muted-foreground text-sm mb-5">Start building your studio roster.</p>
+                <p className="text-muted-foreground text-sm mb-5">Start building your student list.</p>
                 <Link
                     href="/students/new"
                     className="studio-action"
