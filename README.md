@@ -1,5 +1,7 @@
 # TeacherPro
 
+[Product proposal](docs/ROADMAP.md) · [Progress and next task](docs/PROGRESS.md) · [Working agreement](AGENTS.md)
+
 [Open TeacherPro](https://dynamic-filament.vercel.app/) · [Deployment guide](DEPLOYMENT.md)
 
 TeacherPro helps independent music teachers manage a weekly roster, mark attendance and track fees in Indian rupees.
