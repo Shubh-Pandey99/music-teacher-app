@@ -3,7 +3,7 @@ import { headers } from "next/headers"
 
 export { dateUtils } from "./date-utils"
 
-export type ActionResponse<T = any> = {
+export type ActionResponse<T = unknown> = {
     success: boolean
     data?: T
     error?: string
