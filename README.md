@@ -1,63 +1,45 @@
+<div align="center">
 
-# MusicPro Manager 🎵
+# 🎓 TeacherPro — SaaS Platform
 
-A robust, full-stack application for music teachers to manage their students, tracking attendance, and handling fee payments.
+![Status](https://img.shields.io/badge/Status-Active-brightgreen?style=for-the-badge)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=next.js&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-2D3748?style=for-the-badge&logo=prisma&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 
-## Features
-- **Student Management**: Add, update, and manage student profiles.
-- **Attendance Tracking**: Specialized tracking for monthly quotas (e.g., 12 classes/month) with support for extra classes.
-- **Fee Management**: Track payments in INR (₹) with status indicators (Paid, Partial, Pending).
-- **Dashboard**: Real-time stats on attendance, pending fees, and upcoming schedules.
-- **Reports**: Generate monthly reports and export to CSV.
-- **Secure Auth**: Authentication via NextAuth.js with bcrypt password hashing and rate limiting.
+**A professional SaaS application designed for teachers to securely manage student attendance, track performance, and streamline classroom operations.**
 
-## Tech Stack
-- **Framework**: Next.js 16 (App Router)
-- **Database**: SQLite with Prisma ORM
-- **Styling**: Tailwind CSS 4 & Shadcn UI
-- **Auth**: NextAuth.js 5
-- **Validation**: Zod
+👉 **Live App:** [View Project](https://dynamic-filament.vercel.app/)
 
-## Getting Started
+</div>
 
-### Prerequisites
-- Node.js 18+
-- npm/pnpm
+---
 
-### Installation
-1. Clone the repository.
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Set up environment variables:
-   Copy `.env.example` to `.env` and fill in the values.
-   ```bash
-   cp .env.example .env
-   ```
-4. Initialize the database:
-   ```bash
-   npx prisma db push
-   ```
-5. Seed the database (optional):
-   ```bash
-   npm run prisma:seed
-   ```
-6. Run the development server:
-   ```bash
-   npm run dev
-   ```
+## ✨ Features
 
-### Scripts
-- `npm run dev`: Start development server.
-- `npm run build`: Build for production.
-- `npm run lint`: Run ESLint checks.
-- `npx prisma studio`: Open database GUI.
+- 🗓️ **Attendance Management** — Mark and track daily student attendance with a clean, dynamic calendar UI.
+- 👨‍🎓 **Student Profiles** — Comprehensive individual student records displaying performance history, session notes, and long-term progress.
+- 📊 **Analytics Dashboard** — Visual insights into attendance trends, performance metrics, and class-wide statistics utilizing modern charting libraries.
+- 📋 **Session Notes** — Write, edit, and organize per-session notes and lesson progress for each student.
+- 🔐 **Secure Auth** — Robust, session-based teacher authentication and protected student data views.
 
-## Deployment Notes
-The app is designed to be deployed on platforms like Vercel or Railway.
-- Ensure `DATABASE_URL` and `AUTH_SECRET` are set in production.
-- For SQLite persistence, use a persistent volume (e.g., on Railway) or migrate to PostgreSQL.
+---
 
-## License
-MIT
+## 🛠️ Architecture & Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| **Framework** | [Next.js 14](https://nextjs.org/) (App Router) |
+| **Language** | [TypeScript](https://www.typescriptlang.org/) |
+| **Database ORM** | [Prisma](https://www.prisma.io/) |
+| **Styling** | [Tailwind CSS](https://tailwindcss.com/) |
+| **Authentication** | [NextAuth.js](https://next-auth.js.org/) |
+| **Deployment** | [Vercel](https://vercel.com/) |
+
+---
+
+<div align="center">
+  Made with ❤️ by <b>Shubh Pandey</b><br/>
+  <a href="https://linkedin.com/in/shubhpandey9">LinkedIn</a> • <a href="https://github.com/Shubh-Pandey99">GitHub</a>
+</div>

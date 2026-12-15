@@ -12,132 +12,167 @@ const StudentSchema = z.object({
     parentName: z.string().nullable().optional(),
     phone: z.string().nullable().optional(),
     monthlyFee: z.coerce.number().min(0, "Fee must be positive"),
-    monthlyQuota: z.coerce.number().min(1).default(12),
+    monthlyQuota: z.coerce.number().min(1).max(31, "Quota cannot exceed days in a month").default(12),
     joiningDate: z.string().nullable().optional(),
     scheduleDays: z.array(z.string()).min(1, "Select at least one day"),
 })
 
 export async function getStudents(query?: string, sort: string = "name") {
-    const session = await auth()
-    if (!session?.user?.id) return []
+    try {
+        const session = await auth()
+        if (!session?.user?.id) return []
 
-    const students = await prisma.student.findMany({
-        where: {
-            teacherId: session.user.id,
-            OR: query
-                ? [
-                    { name: { contains: query } },
-                    { parentName: { contains: query } },
-                ]
-                : undefined,
-        },
-        include: { schedules: true },
-        orderBy: sort === 'recent' ? { joiningDate: 'desc' } : { name: 'asc' },
-    })
-    return students
+        const students = await prisma.student.findMany({
+            where: {
+                teacherId: session.user.id,
+                OR: query
+                    ? [
+                        { name: { contains: query } },
+                        { parentName: { contains: query } },
+                    ]
+                    : undefined,
+            },
+            include: { schedules: true },
+            orderBy: sort === 'recent' ? { joiningDate: 'desc' } : { name: 'asc' },
+        })
+        return students
+    } catch (error) {
+        console.error("getStudents Error:", error)
+        return []
+    }
 }
 
 export async function getStudent(id: string) {
-    const session = await auth()
-    if (!session?.user?.id) return null
+    try {
+        const session = await auth()
+        if (!session?.user?.id) return null
 
-    const student = await prisma.student.findUnique({
-        where: { id },
-        include: { schedules: true }
-    })
+        const student = await prisma.student.findUnique({
+            where: { id },
+            include: { schedules: true }
+        })
 
-    if (!student || student.teacherId !== session.user.id) return null
+        if (!student || student.teacherId !== session.user.id) return null
 
-    return student
+        return student
+    } catch (error) {
+        console.error("getStudent Error:", error)
+        return null
+    }
 }
 
-export async function createStudent(formData: FormData) {
-    const session = await auth()
-    if (!session?.user?.id) throw new Error("Unauthorized")
+import { dateUtils, getAuthorizedSession, type ActionResponse } from "@/lib/action-utils"
 
-    const rawFormData = {
-        name: formData.get("name"),
-        parentName: formData.get("parentName"),
-        phone: formData.get("phone"),
-        monthlyFee: formData.get("monthlyFee"),
-        monthlyQuota: formData.get("monthlyQuota"),
-        joiningDate: formData.get("joiningDate"),
-        scheduleDays: formData.getAll("scheduleDays"),
-    }
+export async function createStudent(formData: FormData): Promise<ActionResponse> {
+    try {
+        const session = await getAuthorizedSession()
 
-    const validatedFields = StudentSchema.safeParse(rawFormData)
+        const rawFormData = {
+            name: formData.get("name"),
+            parentName: formData.get("parentName"),
+            phone: formData.get("phone"),
+            monthlyFee: formData.get("monthlyFee"),
+            monthlyQuota: formData.get("monthlyQuota"),
+            joiningDate: formData.get("joiningDate"),
+            scheduleDays: formData.getAll("scheduleDays"),
+        }
 
-    if (!validatedFields.success) {
-        return { error: validatedFields.error.flatten().fieldErrors }
-    }
+        const validatedFields = StudentSchema.safeParse(rawFormData)
 
-    const { scheduleDays, joiningDate, ...data } = validatedFields.data
+        if (!validatedFields.success) {
+            return {
+                success: false,
+                validationErrors: validatedFields.error.flatten().fieldErrors as Record<string, string[]>
+            }
+        }
 
-    await prisma.student.create({
-        data: {
-            ...data,
-            teacherId: session.user.id,
-            schedules: {
-                create: scheduleDays.map(day => ({ day }))
+        const { scheduleDays, joiningDate, ...data } = validatedFields.data
+
+        await prisma.student.create({
+            data: {
+                ...data,
+                teacherId: session.user.id,
+                schedules: {
+                    create: scheduleDays.map(day => ({ day }))
+                },
+                joiningDate: joiningDate ? new Date(joiningDate) : new Date(),
             },
-            joiningDate: joiningDate ? new Date(joiningDate) : new Date(),
-        },
-    })
+        })
 
-    revalidatePath("/students")
-    redirect("/students")
+        revalidatePath("/students")
+        return { success: true }
+    } catch (error: any) {
+        console.error("Failed to create student:", error)
+        return { success: false, error: error.message || "An unexpected error occurred while creating the student." }
+    }
 }
 
-export async function updateStudent(id: string, formData: FormData) {
-    const session = await auth()
-    if (!session?.user?.id) throw new Error("Unauthorized")
+export async function updateStudent(id: string, formData: FormData): Promise<ActionResponse> {
+    try {
+        const session = await getAuthorizedSession()
 
-    const rawFormData = {
-        name: formData.get("name"),
-        parentName: formData.get("parentName"),
-        phone: formData.get("phone"),
-        monthlyFee: formData.get("monthlyFee"),
-        monthlyQuota: formData.get("monthlyQuota"),
-        joiningDate: formData.get("joiningDate"),
-        scheduleDays: formData.getAll("scheduleDays"),
-    }
+        const rawFormData = {
+            name: formData.get("name"),
+            parentName: formData.get("parentName"),
+            phone: formData.get("phone"),
+            monthlyFee: formData.get("monthlyFee"),
+            monthlyQuota: formData.get("monthlyQuota"),
+            joiningDate: formData.get("joiningDate"),
+            scheduleDays: formData.getAll("scheduleDays"),
+        }
 
-    const validatedFields = StudentSchema.safeParse(rawFormData)
+        const validatedFields = StudentSchema.safeParse(rawFormData)
 
-    if (!validatedFields.success) {
-        return { error: validatedFields.error.flatten().fieldErrors }
-    }
+        if (!validatedFields.success) {
+            return {
+                success: false,
+                validationErrors: validatedFields.error.flatten().fieldErrors as Record<string, string[]>
+            }
+        }
 
-    const { scheduleDays, joiningDate, ...data } = validatedFields.data
+        const { scheduleDays, joiningDate, ...data } = validatedFields.data
 
-    // Verify ownership
-    const existing = await prisma.student.findUnique({ where: { id } })
-    if (existing?.teacherId !== session.user.id) throw new Error("Unauthorized")
+        // Verify ownership
+        const existing = await prisma.student.findUnique({ where: { id } })
+        if (!existing || existing.teacherId !== session.user.id) {
+            return { success: false, error: "You don't have permission to update this student." }
+        }
 
-    await prisma.student.update({
-        where: { id },
-        data: {
-            ...data,
-            schedules: {
-                deleteMany: {},
-                create: scheduleDays.map(day => ({ day }))
+        await prisma.student.update({
+            where: { id },
+            data: {
+                ...data,
+                schedules: {
+                    deleteMany: {},
+                    create: scheduleDays.map(day => ({ day }))
+                },
+                joiningDate: joiningDate ? new Date(joiningDate) : undefined,
             },
-            joiningDate: joiningDate ? new Date(joiningDate) : undefined,
-        },
-    })
+        })
 
-    revalidatePath("/students")
-    revalidatePath(`/students/${id}`)
-    redirect("/students")
+        revalidatePath("/students")
+        revalidatePath(`/students/${id}`)
+        return { success: true }
+    } catch (error: any) {
+        console.error("Failed to update student:", error)
+        return { success: false, error: error.message || "An unexpected error occurred while updating the student." }
+    }
 }
 
-export async function deleteStudent(id: string) {
-    const session = await auth()
-    if (!session?.user?.id) throw new Error("Unauthorized")
+export async function deleteStudent(id: string): Promise<ActionResponse> {
+    try {
+        const session = await getAuthorizedSession()
 
-    const existing = await prisma.student.findUnique({ where: { id } })
-    if (existing?.teacherId !== session.user.id) throw new Error("Unauthorized")
+        const existing = await prisma.student.findUnique({ where: { id } })
+        if (!existing || existing.teacherId !== session.user.id) {
+            return { success: false, error: "Unauthorized" }
+        }
 
-    await prisma.student.delete({ where: { id } })
-    revalidatePath("/students")
+        await prisma.student.delete({ where: { id } })
+        revalidatePath("/students")
+        return { success: true }
+    } catch (error: any) {
+        console.error("deleteStudent Error:", error)
+        return { success: false, error: error.message || "Failed to delete student" }
+    }
 }

@@ -49,6 +49,9 @@ model Student {
   payments     Payment[]
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
+
+  @@index([teacherId])
+  @@index([teacherId, isActive])
 }
 
 model Schedule {
@@ -71,6 +74,7 @@ model Attendance {
   extraFee  Float            @default(0)
 
   @@unique([studentId, date])
+  @@index([date])
 }
 
 model Payment {
