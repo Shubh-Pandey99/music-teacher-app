@@ -13,7 +13,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
-export function StudentListHeader() {
+export function StudentListHeader({ groups }: { groups?: { id: string; name: string }[] }) {
     const router = useRouter()
     const searchParams = useSearchParams()
     const [, startTransition] = useTransition()
@@ -30,16 +30,26 @@ export function StudentListHeader() {
         })
     }
 
-    const handleSort = (sort: string) => {
+    const updateFilter = (key: string, value: string) => {
         const params = new URLSearchParams(searchParams)
-        params.set("sort", sort)
+        if (value) params.set(key, value)
+        else params.delete(key)
         startTransition(() => {
             router.replace(`/students?${params.toString()}`)
         })
     }
 
     return (
-        <div className="flex items-center gap-2.5 mb-5">
+        <div className="flex flex-wrap items-center gap-2.5 mb-5">
+            {groups && groups.length > 0 && (
+                <select aria-label="Filter by group" value={searchParams.get("group") ?? ""}
+                    onChange={event => updateFilter("group", event.target.value)}
+                    className="h-11 w-full rounded-xl border bg-card px-3 text-sm sm:w-56">
+                    <option value="">All groups</option>
+                    <option value="unassigned">Unassigned</option>
+                    {groups.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}
+                </select>
+            )}
             {/* Search */}
             <div className="relative flex-1">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -61,7 +71,7 @@ export function StudentListHeader() {
                     </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                    <DropdownMenuRadioGroup value={searchParams.get("sort") || "name"} onValueChange={handleSort}>
+                    <DropdownMenuRadioGroup value={searchParams.get("sort") || "name"} onValueChange={value => updateFilter("sort", value)}>
                         <DropdownMenuRadioItem value="name">Name (A-Z)</DropdownMenuRadioItem>
                         <DropdownMenuRadioItem value="recent">Recent Activity</DropdownMenuRadioItem>
                     </DropdownMenuRadioGroup>

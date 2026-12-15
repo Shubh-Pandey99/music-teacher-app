@@ -5,22 +5,16 @@ import { Phone, Calendar, BookOpen } from "lucide-react"
 import { getStudents } from "@/lib/actions/student"
 import { WhatsAppButton } from "./whatsapp-button"
 
-interface Student {
-    id: string
-    name: string
-    isActive: boolean
-    parentName?: string | null
-    phone?: string | null
-    schedules: { day: string }[]
-}
-
 const DAY_SHORT: Record<string, string> = {
     MON: 'Mo', TUE: 'Tu', WED: 'We', THU: 'Th', FRI: 'Fr', SAT: 'Sa', SUN: 'Su'
 }
 
-export async function StudentList({ query, sort }: { query?: string; sort?: string }) {
-    const students = await getStudents(query, sort) as unknown as Student[]
+export async function StudentList({ query, sort, group }: { query?: string; sort?: string; group?: string }) {
+    const students = await getStudents(query, sort, group)
 
+    if (!students.length && (query || group)) {
+        return <p className="py-8 text-center text-muted-foreground">No students match these filters.</p>
+    }
     if (students.length === 0) {
         return (
             <div className="flex flex-col items-center justify-center py-20 text-center">

@@ -16,7 +16,7 @@ const StudentSchema = z.object({
     scheduleDays: z.array(z.enum(["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"])).min(1, "Select at least one day"),
 })
 
-export async function getStudents(query?: string, sort: string = "name") {
+export async function getStudents(query?: string, sort: string = "name", group?: string) {
     try {
         const session = await auth()
         if (!session?.user?.id) return []
@@ -24,6 +24,7 @@ export async function getStudents(query?: string, sort: string = "name") {
         const students = await prisma.student.findMany({
             where: {
                 teacherId: session.user.id,
+                enrolments: group === "unassigned" ? { none: {} } : group ? { some: { groupId: group } } : undefined,
                 OR: query
                     ? [
                         { name: { contains: query, mode: "insensitive" } },
