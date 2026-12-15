@@ -31,15 +31,15 @@ export function PaymentHistory({ payments }: { payments: Payment[] }) {
     if (payments.length === 0) return null
 
     return (
-        <div className="rounded-2xl overflow-hidden border border-border bg-card animate-float-up">
+        <div className="rounded-2xl overflow-hidden border border-border bg-card">
             <div className="flex items-center justify-between px-4 py-3 border-b border-border/60">
                 <div className="flex items-center gap-2">
-                    <div className="p-1.5 bg-emerald-500/10 dark:bg-emerald-500/15 rounded-lg">
-                        <History className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    <div className="p-1.5 bg-muted rounded-lg">
+                        <History className="h-4 w-4 text-foreground" />
                     </div>
                     <div>
-                        <h3 className="font-bold text-sm">Recent Transactions</h3>
-                        <p className="text-[11px] text-muted-foreground">{payments.length} records</p>
+                        <h3 className="font-medium text-sm">Recent Transactions</h3>
+                        <p className="text-xs text-muted-foreground">{payments.length} records</p>
                     </div>
                 </div>
 
@@ -49,25 +49,24 @@ export function PaymentHistory({ payments }: { payments: Payment[] }) {
                 {payments.map((payment) => (
                     <div key={payment.id} className="flex items-center gap-3 p-3.5 hover:bg-muted/30 transition-colors group">
                         <div
-                            className="h-9 w-9 rounded-xl flex items-center justify-center font-bold text-sm text-white shrink-0"
-                            style={{ background: 'linear-gradient(135deg, oklch(0.52 0.18 160), oklch(0.44 0.20 185))' }}
+                            className="initial"
                         >
                             {payment.student.name[0]}
                         </div>
 
                         <div className="flex-1 min-w-0">
                             <p className="font-semibold text-sm">{payment.student.name}</p>
-                            <p className="text-[11px] text-muted-foreground">{new Date(payment.monthPaidFor).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" })}</p>
-                            <p className="text-[11px] text-muted-foreground">{new Date(payment.date).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" })} IST</p>
+                            <p className="text-xs text-muted-foreground">{new Date(payment.monthPaidFor).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" })}</p>
+                            <p className="text-xs text-muted-foreground">{new Date(payment.date).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" })} IST</p>
                             {payment.notes && (
-                                <p className="text-[11px] text-muted-foreground italic mt-0.5 truncate">&ldquo;{payment.notes}&rdquo;</p>
+                                <p className="text-xs text-muted-foreground italic mt-0.5 truncate">&ldquo;{payment.notes}&rdquo;</p>
                             )}
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
                             <div className="flex items-center gap-0.5">
-                                <ArrowUpRight className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-                                <span className="font-black text-emerald-600 dark:text-emerald-400 text-sm">
+                                <ArrowUpRight className="h-3 w-3 text-foreground" />
+                                <span className="font-semibold text-foreground text-sm">
                                     ₹{Number(payment.amount).toLocaleString("en-IN")}
                                 </span>
                             </div>

@@ -48,7 +48,7 @@ export function AddPaymentDialog({ students, initialMonth }: { initialMonth: str
 
             const result = await addPayment(formData)
             if (result.success) {
-                toast.success("Payment recorded! 💰")
+                toast.success("Payment recorded")
                 setOpen(false)
                 setSelectedStudent("")
                 setMonth(initialMonth)
@@ -72,11 +72,7 @@ export function AddPaymentDialog({ students, initialMonth }: { initialMonth: str
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
                 <button
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white transition-all duration-200 btn-premium"
-                    style={{
-                        background: 'linear-gradient(135deg, oklch(0.52 0.18 160) 0%, oklch(0.44 0.20 185) 100%)',
-                        boxShadow: '0 4px 16px rgba(16,185,129,0.3)'
-                    }}
+                    className="studio-action"
                 >
                     <Plus className="h-4 w-4" />
                     Add Payment
@@ -84,7 +80,7 @@ export function AddPaymentDialog({ students, initialMonth }: { initialMonth: str
             </DialogTrigger>
             <DialogContent className="sm:max-w-md rounded-2xl">
                 <DialogHeader>
-                    <DialogTitle className="text-foreground text-lg font-bold">Record Payment</DialogTitle>
+                    <DialogTitle className="text-foreground text-lg font-medium">Record Payment</DialogTitle>
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit} className="space-y-4 pt-2">
@@ -92,7 +88,7 @@ export function AddPaymentDialog({ students, initialMonth }: { initialMonth: str
                     <div className="space-y-1.5">
                         <Label className="text-sm font-semibold text-foreground/80">Student</Label>
                         <Select onValueChange={handleStudentChange} value={selectedStudent}>
-                            <SelectTrigger className="h-11 rounded-xl input-premium">
+                            <SelectTrigger className="h-11 rounded-xl border bg-card focus-visible:ring-2 focus-visible:ring-ring/40">
                                 <SelectValue placeholder="Select student..." />
                             </SelectTrigger>
                             <SelectContent>
@@ -113,7 +109,7 @@ export function AddPaymentDialog({ students, initialMonth }: { initialMonth: str
                             value={month}
                             onChange={(e) => setMonth(e.target.value)}
                             required
-                            className="h-11 rounded-xl input-premium"
+                            className="h-11 rounded-xl border bg-card focus-visible:ring-2 focus-visible:ring-ring/40"
                         />
                     </div>
 
@@ -125,16 +121,16 @@ export function AddPaymentDialog({ students, initialMonth }: { initialMonth: str
                             value={amount}
                             onChange={(e) => setAmount(e.target.value)}
                             required
-                            className="h-11 rounded-xl input-premium"
+                            className="h-11 rounded-xl border bg-card focus-visible:ring-2 focus-visible:ring-ring/40"
                             placeholder="0"
                         />
                         {selectedInfo && selectedInfo.remaining <= 0 && (
-                            <div className="text-sm font-medium p-2.5 rounded-xl mt-1 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 text-emerald-700 dark:text-emerald-400">
+                            <div className="text-sm font-medium p-2.5 rounded-xl mt-1 bg-muted border border-border text-foreground">
                                 ✓ Fees already paid for this cycle
                             </div>
                         )}
                         {selectedInfo && selectedInfo.remaining > 0 && (
-                            <p className="text-[11px] font-medium mt-1 text-amber-600 dark:text-amber-400">
+                            <p className="text-xs font-medium mt-1 text-foreground">
                                 Pending balance: ₹{selectedInfo.remaining.toLocaleString()}
                             </p>
                         )}
@@ -142,23 +138,19 @@ export function AddPaymentDialog({ students, initialMonth }: { initialMonth: str
 
                     {/* Notes */}
                     <div className="space-y-1.5">
-                        <Label className="text-sm font-semibold text-foreground/80">Notes <span className="text-muted-foreground/50 font-normal">(optional)</span></Label>
+                        <Label className="text-sm font-semibold text-foreground/80">Notes <span className="text-muted-foreground font-normal">(optional)</span></Label>
                         <Input
                             value={notes}
                             onChange={(e) => setNotes(e.target.value)}
                             placeholder="Cash, UPI, etc."
-                            className="h-11 rounded-xl input-premium"
+                            className="h-11 rounded-xl border bg-card focus-visible:ring-2 focus-visible:ring-ring/40"
                         />
                     </div>
 
                     <button
                         type="submit"
                         disabled={isPending || !selectedStudent}
-                        className="w-full h-11 rounded-xl font-bold text-white transition-all duration-200 btn-premium flex items-center justify-center gap-2 mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                        style={{
-                            background: 'linear-gradient(135deg, oklch(0.52 0.18 160) 0%, oklch(0.44 0.20 185) 100%)',
-                            boxShadow: '0 4px 16px rgba(16,185,129,0.3)'
-                        }}
+                        className="studio-action w-full disabled:opacity-50"
                     >
                         {isPending ? (
                             <>

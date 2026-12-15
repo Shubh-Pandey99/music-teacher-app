@@ -27,7 +27,7 @@ export function LogoutButton({ className, hideText = false, children }: LogoutBu
         <AlertDialog>
             <AlertDialogTrigger asChild>
                 {children ? children : (
-                    <button
+                    <button aria-label="Sign out"
                         className={cn(
                             "flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-muted-foreground hover:text-red-400 hover:bg-red-500/10",
                             className

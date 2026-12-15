@@ -18,15 +18,6 @@ const DAY_SHORT: Record<string, string> = {
     MON: 'Mo', TUE: 'Tu', WED: 'We', THU: 'Th', FRI: 'Fr', SAT: 'Sa', SUN: 'Su'
 }
 
-const AVATAR_GRADIENTS = [
-    'from-violet-500 to-purple-700',
-    'from-teal-500  to-cyan-700',
-    'from-blue-500  to-indigo-700',
-    'from-amber-500 to-orange-700',
-    'from-emerald-500 to-green-700',
-    'from-pink-500  to-rose-700',
-]
-
 export async function StudentList({ query, sort }: { query?: string; sort?: string }) {
     const students = await getStudents(query, sort) as unknown as Student[]
 
@@ -40,13 +31,9 @@ export async function StudentList({ query, sort }: { query?: string; sort?: stri
                 <p className="text-muted-foreground text-sm mb-5">Start building your studio roster.</p>
                 <Link
                     href="/students/new"
-                    className="px-5 py-2.5 rounded-xl text-sm font-bold text-white btn-premium"
-                    style={{
-                        background: 'linear-gradient(135deg, oklch(0.62 0.22 295), oklch(0.52 0.25 270))',
-                        boxShadow: '0 4px 16px oklch(0.62 0.22 295 / 0.3)'
-                    }}
+                    className="studio-action"
                 >
-                    Add First Student →
+                    Add student
                 </Link>
             </div>
         )
@@ -54,38 +41,34 @@ export async function StudentList({ query, sort }: { query?: string; sort?: stri
 
     return (
         <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-            {students.map((student, idx) => {
+            {students.map((student) => {
                 const scheduleDaysArr = student.schedules.map(s => s.day)
-                const grad = AVATAR_GRADIENTS[idx % AVATAR_GRADIENTS.length]
 
                 return (
                     <div key={student.id} className="relative">
-                        <div className="rounded-2xl p-4 border border-border bg-card card-hover group cursor-pointer transition-all">
+                        <div className="rounded-2xl p-4 border border-border bg-card group cursor-pointer transition-all">
 
                             {/* Header */}
                             <div className="flex items-start justify-between gap-2 mb-3">
                                 <div className="flex items-center gap-2.5 min-w-0">
-                                    <div className={`h-10 w-10 rounded-xl flex items-center justify-center font-bold text-white text-base bg-gradient-to-br ${grad} shrink-0 shadow-sm`}>
+                                    <div className="initial">
                                         {student.name[0]}
                                     </div>
                                     <div className="min-w-0">
-                                        <h3 className="font-bold text-sm truncate group-hover:text-primary transition-colors">
+                                        <h3 className="font-medium text-sm truncate group-hover:text-primary transition-colors">
                                             {student.name}
                                         </h3>
                                         {student.parentName && (
-                                            <p className="text-[11px] text-muted-foreground truncate">{student.parentName}</p>
+                                            <p className="text-xs text-muted-foreground truncate">{student.parentName}</p>
                                         )}
                                     </div>
                                 </div>
 
                                 <Badge
-                                    className={student.isActive
-                                        ? "text-[11px] font-bold shrink-0 border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 hover:bg-emerald-100"
-                                        : "text-[11px] font-bold shrink-0"
-                                    }
+                                    className="text-xs font-medium"
                                     variant={student.isActive ? "outline" : "secondary"}
                                 >
-                                    {student.isActive ? "● Active" : "Inactive"}
+                                    {student.isActive ? "Active" : "Inactive"}
                                 </Badge>
                             </div>
 
@@ -109,7 +92,7 @@ export async function StudentList({ query, sort }: { query?: string; sort?: stri
                                         {scheduleDaysArr.length > 0 ? scheduleDaysArr.map(day => (
                                             <span
                                                 key={day}
-                                                className="text-[11px] font-bold px-1.5 py-0.5 rounded-md text-violet-700 dark:text-violet-300 bg-violet-100 dark:bg-violet-900/30 border border-violet-200 dark:border-violet-800/40"
+                                                className="text-xs font-medium px-1.5 py-0.5 rounded-md text-foreground bg-muted border border-border"
                                             >
                                                 {DAY_SHORT[day] || day}
                                             </span>
