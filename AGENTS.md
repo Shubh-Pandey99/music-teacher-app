@@ -1,9 +1,0 @@
-# Working on TeacherPro
-
-1. Read [the current plan](docs/ROADMAP.md), then [the handoff index](docs/PROGRESS.md). Check [issue #12](https://github.com/Shubh-Pandey99/music-teacher-app/issues/12), recent merges and open PRs before picking a task. Fetch main. Use `git log origin/main --oneline -10 -- docs/progress` to find merged handoffs. For an open PR, read the note on its branch.
-2. Pick the first unblocked roadmap item without an active PR. If resuming work, check out the existing branch and compare its latest commit with the handoff. Carry forward any outstanding review, migration and verification items. Keep changes scoped to the chosen task.
-3. Add one new Markdown file under `docs/progress/` per PR, named for the task, for example `p1-03-course-enrolment.md`. Use the four headings in the PR template. Record scope, evidence, pending deployment steps and the exact next task. Refresh that same file when the PR changes, including before pausing work. Keep earlier PR notes as history.
-4. Link #12 in the PR description, include the handoff path and use a roadmap ID in the title. Update the roadmap when scope or sequencing changes. Run `node scripts/check-handoff.mjs origin/main`, lint, tests and a production build. For user-facing changes check the browser on desktop and mobile. For migrations rehearse fresh and populated PostgreSQL with isolated data.
-5. Use GitHub state for open, merged or closed. A green build does not confirm a database rollout. At the start of the next session reconcile issue #12 with merged work, verify outstanding release steps and record new evidence before proceeding.
-
-Keep one teacher's data isolated from other accounts. Derive identity server-side, preserve existing records and keep deployment credentials and real student data out of fixtures, logs and handoffs. Use [the deployment guide](DEPLOYMENT.md) for database releases.
