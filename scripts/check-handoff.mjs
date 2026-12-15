@@ -1,6 +1,13 @@
 import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 
+if (process.env.GITHUB_EVENT_NAME === "pull_request") {
+    const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"))
+    if (!/#12\b/.test(event.pull_request.body ?? "")) {
+        throw new Error("Link the roadmap with Tracks #12 in the PR description.")
+    }
+}
+
 const base = process.argv[2] ?? "origin/main"
 const changed = execFileSync("git", [
     "diff", "--name-only", "--diff-filter=A", "--no-renames", "-z",

@@ -7,8 +7,8 @@ import { Toaster } from "sonner"
 
 export const metadata: Metadata = {
     title: "TeacherPro",
-    description: "The all-in-one studio management platform for music teachers",
-    keywords: ["music teacher", "student management", "attendance tracking", "fee management"],
+    description: "Manage students, attendance and fees for tutoring, coaching and group classes",
+    keywords: ["tutoring", "coaching", "student management", "attendance tracking", "fee management"],
 }
 
 export const viewport: Viewport = {

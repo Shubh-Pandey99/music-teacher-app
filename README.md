@@ -4,11 +4,11 @@
 
 [Open TeacherPro](https://dynamic-filament.vercel.app/) · [Deployment guide](DEPLOYMENT.md)
 
-TeacherPro helps independent music teachers manage a weekly roster, mark attendance and track fees in Indian rupees.
+TeacherPro helps teachers, tutors and coaches manage students, weekly schedules, attendance and fees in Indian rupees.
 
 ## How it works
 
-1. Create a teacher account. Add a student, their joining date, weekly lesson days, fee and class quota.
+1. Create a teacher account. On the dashboard, choose **Set up your workspace** to set a name, fee and class count per cycle. These defaults prefill new students only. Add a student, their joining date and weekly class days.
 2. Mark students present or absent on the attendance calendar. The dashboard shows the day’s schedule, class progress, repeated absences and current dues.
 3. Record payments manually, including partial and advance payments. Each entry has a payment month and optional notes.
 4. Use Reports to see monthly attendance and payments and download a CSV. Signed-in teachers can download their own [JSON backup](https://dynamic-filament.vercel.app/api/backup).

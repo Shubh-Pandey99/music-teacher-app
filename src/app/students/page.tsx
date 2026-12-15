@@ -17,7 +17,7 @@ export default async function StudentsPage({
                         Students
                     </h1>
                 </div>
-                <p className="text-muted-foreground font-medium">Manage your studio roster</p>
+                <p className="text-muted-foreground font-medium">Manage your student list</p>
             </div>
 
             <Suspense fallback={null}>

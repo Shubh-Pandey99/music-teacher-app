@@ -18,7 +18,7 @@ export default function SignupPage() {
                 setError(result.error)
                 return
             }
-            toast.success("Account created. Sign in to open your studio.")
+            toast.success("Account created. Sign in to open your workspace.")
             router.replace("/login")
         } catch {
             setError("Could not create your account. Please try again.")

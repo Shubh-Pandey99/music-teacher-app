@@ -7,7 +7,7 @@ import { Calendar } from "@/components/ui/calendar"
 import { WhatsAppButton } from "@/components/students/whatsapp-button"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import { Check, X, Music2 } from "lucide-react"
+import { Check, X, BookOpen } from "lucide-react"
 import { upsertAttendance } from "@/lib/actions/attendance"
 import { useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
@@ -152,7 +152,7 @@ export function AttendanceView({ students, attendance, date, monthlyCounts = {} 
 
                 {students.length === 0 && (
                     <div className="text-center py-16">
-                        <Music2 className="h-12 w-12 text-muted-foreground/20 mx-auto mb-3" />
+                        <BookOpen className="h-12 w-12 text-muted-foreground/20 mx-auto mb-3" />
                         <p className="text-muted-foreground font-medium">No students found</p>
                     </div>
                 )}

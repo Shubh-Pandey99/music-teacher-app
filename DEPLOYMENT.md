@@ -4,6 +4,14 @@ Use Node 24 and run `npm ci` from the repository root. Set `DATABASE_URL` and a 
 
 Vercel installs dependencies, generates Prisma Client through postinstall and runs `npm run build`. Apply reviewed migrations separately, once per target database, before releasing code that needs them.
 
+## Phase 1 workspace rollout
+
+The additive migration `20261216000000_owner_workspace` creates a table keyed by the existing teacher ID. Settings are optional. Existing accounts can configure them from the dashboard. There is no change to student ownership or historical amounts.
+
+For a database with the initial migration recorded, back up first, check migration status, then run `npx prisma migrate deploy` and `npx prisma migrate status` using the target direct connection. If migration history is missing, use the baseline procedure below first. Run the initial schema comparison at commit `5434cb1`, then return to the release revision to deploy pending migrations.
+
+Before migration the dashboard hides setup and student creation uses the previous defaults. After migration, save a workspace, confirm a new student inherits the defaults and check that another teacher cannot see them. For an application rollback, retain the additive table and all settings while deploying the preceding build.
+
 ## New database
 
 Run `npx prisma migrate deploy` and then `npx prisma migrate status`. Create the first teacher through signup.
