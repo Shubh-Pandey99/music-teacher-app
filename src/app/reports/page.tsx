@@ -3,7 +3,7 @@ import { reportPeriod } from "@/lib/date-utils"
 import { getMonthlyReport } from "@/lib/actions/reports"
 import { ReportsView } from "@/components/reports/reports-view"
 import { format } from "date-fns"
-import { BarChart3, ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import Link from "next/link"
 
 export default async function ReportsPage({
@@ -24,21 +24,15 @@ export default async function ReportsPage({
     const nextYear = currentMonth === 11 ? currentYear + 1 : currentYear
 
     return (
-        <div className="space-y-6 pb-24 max-w-7xl mx-auto animate-fade-in">
+        <div className="space-y-6 pb-24 max-w-7xl mx-auto">
 
             {/* Page Header */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-float-up">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-3">
-                        <div
-                            className="p-2 rounded-xl"
-                            style={{ background: 'linear-gradient(135deg, oklch(0.52 0.22 160), oklch(0.44 0.20 185))' }}
-                        >
-                            <BarChart3 className="h-5 w-5 text-white" />
-                        </div>
-                        <h1 className="text-3xl font-extrabold tracking-tight text-foreground">Reports</h1>
+                        <h1 className="text-3xl font-semibold tracking-tight text-foreground">Reports</h1>
                     </div>
-                    <p className="text-muted-foreground font-medium pl-12">Monthly performance overview</p>
+                    <p className="text-muted-foreground font-medium">Monthly performance overview</p>
                 </div>
 
                 {/* Month Navigator */}
@@ -50,7 +44,7 @@ export default async function ReportsPage({
                     >
                         <ChevronLeft className="h-4 w-4" />
                     </Link>
-                    <span className="px-4 text-sm font-bold text-foreground min-w-[130px] text-center">
+                    <span className="px-4 text-sm font-medium text-foreground min-w-[130px] text-center">
                         {format(new Date(currentYear, currentMonth, 1), "MMMM yyyy")}
                     </span>
                     <Link

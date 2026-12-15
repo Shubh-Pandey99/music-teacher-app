@@ -32,7 +32,6 @@ export default function RootLayout({
                         {children}
                     </NavigationWrapper>
                     <Toaster
-                        richColors
                         position="top-right"
                         toastOptions={{
                             className: "rounded-xl border border-border text-sm font-medium",

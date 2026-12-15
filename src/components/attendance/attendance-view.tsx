@@ -62,13 +62,13 @@ export function AttendanceView({ students, attendance, date, monthlyCounts = {} 
     }
 
     return (
-        <div className="flex flex-col lg:flex-row gap-5 animate-fade-in">
+        <div className="flex flex-col lg:flex-row gap-5">
 
             {/* Calendar */}
             <div className="w-full lg:w-auto flex-shrink-0">
                 <div className="rounded-2xl border border-border bg-card overflow-hidden w-full overflow-x-auto">
                     <div className="px-4 py-2.5 border-b border-border/60">
-                        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Select Date</p>
+                        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Select Date</p>
                     </div>
                     <div className="min-w-fit flex justify-center p-2 sm:p-3">
                         <Calendar
@@ -87,22 +87,22 @@ export function AttendanceView({ students, attendance, date, monthlyCounts = {} 
             <div className="flex-1 space-y-4 min-w-0">
 
                 {/* Date header */}
-                <div className="rounded-2xl p-4 border border-border bg-card animate-float-up">
+                <div className="rounded-2xl p-4 border border-border bg-card">
                     <div className="flex items-center justify-between flex-wrap gap-3">
                         <div>
-                            <h2 className="text-lg sm:text-xl font-bold">{format(date, "EEEE, MMMM d")}</h2>
+                            <h2 className="text-lg sm:text-xl font-medium">{format(date, "EEEE, MMMM d")}</h2>
                             <p className="text-xs text-muted-foreground mt-0.5">
                                 {scheduledStudents.length} scheduled · {otherStudents.length} unscheduled
                             </p>
                         </div>
                         {scheduledStudents.length > 0 && (
                             <div className="text-right">
-                                <div className="text-2xl font-black text-violet-600 dark:text-violet-400">
+                                <div className="text-2xl font-semibold text-foreground">
                                     {presentCount}
                                     <span className="text-muted-foreground text-sm mx-0.5">/</span>
                                     <span className="text-lg text-muted-foreground">{scheduledStudents.length}</span>
                                 </div>
-                                <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-bold">Present</p>
+                                <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Present</p>
                             </div>
                         )}
                     </div>
@@ -111,9 +111,9 @@ export function AttendanceView({ students, attendance, date, monthlyCounts = {} 
                 {/* Scheduled */}
                 {scheduledStudents.length > 0 && (
                     <div className="space-y-1.5">
-                        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground px-1">Scheduled Today</p>
-                        {scheduledStudents.map((student, i) => (
-                            <div key={student.id} className="animate-float-up" style={{ animationDelay: `${i * 0.04}s` }}>
+                        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground px-1">Scheduled</p>
+                        {scheduledStudents.map((student) => (
+                            <div key={student.id}>
                                 <StudentAttendanceCard
                                     student={student}
                                     status={getStatus(student.id)}
@@ -127,16 +127,16 @@ export function AttendanceView({ students, attendance, date, monthlyCounts = {} 
                     </div>
                 )}
 
-                {/* Others */}
+                {/* Unscheduled */}
                 {otherStudents.length > 0 && (
                     <div className="space-y-1.5">
                         <div className="flex items-center gap-3">
                             <div className="h-px flex-1 bg-border/60" />
-                            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Others</span>
+                            <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Unscheduled</span>
                             <div className="h-px flex-1 bg-border/60" />
                         </div>
-                        {otherStudents.map((student, i) => (
-                            <div key={student.id} className="animate-float-up" style={{ animationDelay: `${(scheduledStudents.length + i) * 0.04}s` }}>
+                        {otherStudents.map((student) => (
+                            <div key={student.id}>
                                 <StudentAttendanceCard
                                     student={student}
                                     status={getStatus(student.id)}
@@ -182,18 +182,11 @@ function StudentAttendanceCard({
     const isWarning = !isExtra && remaining <= 2 && remaining > 0
 
     return (
-        <div className={cn(
-            "flex items-center gap-3 p-3 rounded-xl border transition-all duration-200",
-            isPresent && !isExtra && "bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/40",
-            isExtra              && "bg-violet-50  dark:bg-violet-950/20  border-violet-200  dark:border-violet-900/40",
-            isAbsent             && "bg-red-50     dark:bg-red-950/20     border-red-200     dark:border-red-900/40",
-            !status              && "bg-card border-border",
-            !status && !isScheduled && "opacity-55"
-        )}>
+        <div className={cn("flex items-center gap-3 p-3 rounded-xl border bg-card", !isScheduled && !status && "border-dashed")}>
             {/* Avatar */}
             <Avatar className="h-9 w-9 shrink-0">
 
-                <AvatarFallback className="bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 text-xs font-bold">
+                <AvatarFallback className="bg-muted text-foreground text-xs font-medium">
                     {student.name[0]}
                 </AvatarFallback>
             </Avatar>
@@ -203,7 +196,7 @@ function StudentAttendanceCard({
                 <div className="flex items-center gap-1.5 mb-1">
                     <p className="font-semibold text-sm truncate">{student.name}</p>
                     {isExtra && (
-                        <Badge variant="outline" className="text-[11px] h-4 px-1.5 border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-300">
+                        <Badge variant="outline" className="text-xs h-4 px-1.5 border-border text-foreground">
                             Extra
                         </Badge>
                     )}
@@ -214,14 +207,13 @@ function StudentAttendanceCard({
                             className="h-full rounded-full transition-all duration-500"
                             style={{
                                 width: `${pct}%`,
-                                background: completed >= limit ? '#10b981' : isWarning ? '#f59e0b' : '#8b5cf6',
+                                background: isWarning ? 'var(--warning)' : 'var(--primary)',
                             }}
                         />
                     </div>
                     <span className={cn(
-                        "text-[11px] font-medium",
-                        completed >= limit ? "text-emerald-600 dark:text-emerald-400" :
-                        isWarning ? "text-amber-600 dark:text-amber-400" :
+                        "text-xs font-medium",
+                        completed >= limit || isWarning ? "text-foreground" :
                         "text-muted-foreground"
                     )}>
                         {completed}/{limit}
@@ -241,11 +233,7 @@ function StudentAttendanceCard({
                     disabled={!!isFuture}
                     className={cn(
                         "h-9 w-9 rounded-xl flex items-center justify-center transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed",
-                        isPresent
-                            ? isExtra
-                                ? "bg-violet-500 text-white shadow-[0_0_10px_rgba(139,92,246,0.4)]"
-                                : "bg-emerald-500 text-white shadow-[0_0_10px_rgba(16,185,129,0.4)]"
-                            : "text-emerald-600/50 hover:text-emerald-600 hover:bg-emerald-500/10"
+                        isPresent ? "bg-primary text-primary-foreground" : "border text-muted-foreground hover:bg-muted"
                     )}
                 >
                     <Check className="h-4 w-4" />
@@ -259,9 +247,7 @@ function StudentAttendanceCard({
                     disabled={!!isFuture}
                     className={cn(
                         "h-9 w-9 rounded-xl flex items-center justify-center transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed",
-                        isAbsent
-                            ? "bg-red-500 text-white shadow-[0_0_10px_rgba(239,68,68,0.4)]"
-                            : "text-red-500/50 hover:text-red-500 hover:bg-red-500/10"
+                        isAbsent ? "bg-destructive text-white dark:text-black" : "border text-muted-foreground hover:bg-muted"
                     )}
                 >
                     <X className="h-4 w-4" />

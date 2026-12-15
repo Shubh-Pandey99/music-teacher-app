@@ -18,14 +18,14 @@ export function AccountPanel({ action, error, signup = false }: AccountProps) {
     const [pending, startTransition] = useTransition()
     return (
         <div className="min-h-dvh grid place-items-center px-4 py-10">
-            <section className="glass w-full max-w-md rounded-3xl p-6 sm:p-10 shadow-xl">
+            <section className="glass w-full max-w-md rounded-xl p-6 sm:p-10">
                 <div className="flex items-center justify-between">
                     <Link href="/" className="flex items-center gap-2 font-semibold">
                         <Music2 className="text-primary" /> TeacherPro
                     </Link>
                     <ThemeToggle />
                 </div>
-                <h1 className="mt-10 mb-2 text-3xl tracking-tight font-semibold">
+                <h1 className="mt-10 mb-2 font-serif text-4xl tracking-tight">
                     {signup ? "Set up your studio" : "Welcome back"}
                 </h1>
                 <p className="text-sm text-muted-foreground mb-8">
