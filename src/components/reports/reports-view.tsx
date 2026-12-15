@@ -111,10 +111,10 @@ export function ReportsView({ data, summary, month, year }: {
                                             </div>
                                         </TableCell>
 
-                                        <TableCell className="text-right py-3.5 font-medium">₹{Number(s.fee).toLocaleString()}</TableCell>
-                                        <TableCell className="text-right py-3.5 font-bold text-emerald-600 dark:text-emerald-400">₹{Number(s.paid).toLocaleString()}</TableCell>
+                                        <TableCell className="text-right py-3.5 font-medium">₹{Number(s.fee).toLocaleString("en-IN")}</TableCell>
+                                        <TableCell className="text-right py-3.5 font-bold text-emerald-600 dark:text-emerald-400">₹{Number(s.paid).toLocaleString("en-IN")}</TableCell>
                                         <TableCell className={cn("text-right py-3.5 font-bold", s.pending > 0 ? "text-orange-600 dark:text-orange-400" : "text-emerald-600 dark:text-emerald-400")}>
-                                            ₹{Number(s.pending).toLocaleString()}
+                                            ₹{Number(s.pending).toLocaleString("en-IN")}
                                         </TableCell>
 
                                         <TableCell className="text-center py-3.5">

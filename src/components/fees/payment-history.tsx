@@ -2,7 +2,6 @@
 "use client"
 
 import { useState } from "react"
-import { format } from "date-fns"
 import { Trash2, Loader2, History, ArrowUpRight } from "lucide-react"
 import { deletePayment } from "@/lib/actions/fees"
 import { toast } from "sonner"
@@ -59,7 +58,7 @@ export function PaymentHistory({ payments }: { payments: Payment[] }) {
                         <div className="flex-1 min-w-0">
                             <p className="font-semibold text-sm">{payment.student.name}</p>
                             <p className="text-[11px] text-muted-foreground">{new Date(payment.monthPaidFor).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" })}</p>
-                            <p className="text-[11px] text-muted-foreground">{format(new Date(payment.date), "dd MMM, h:mm a")}</p>
+                            <p className="text-[11px] text-muted-foreground">{new Date(payment.date).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" })} IST</p>
                             {payment.notes && (
                                 <p className="text-[11px] text-muted-foreground italic mt-0.5 truncate">&ldquo;{payment.notes}&rdquo;</p>
                             )}
@@ -69,7 +68,7 @@ export function PaymentHistory({ payments }: { payments: Payment[] }) {
                             <div className="flex items-center gap-0.5">
                                 <ArrowUpRight className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
                                 <span className="font-black text-emerald-600 dark:text-emerald-400 text-sm">
-                                    ₹{Number(payment.amount).toLocaleString()}
+                                    ₹{Number(payment.amount).toLocaleString("en-IN")}
                                 </span>
                             </div>
 
