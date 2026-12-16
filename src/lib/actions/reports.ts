@@ -1,9 +1,10 @@
 
 "use server"
 
+import { ledger, minor } from "@/lib/billing"
 import { prisma } from "@/lib/prisma"
 import { auth } from "@/auth"
-import { dateUtils } from "@/lib/action-utils"
+
 
 export async function getMonthlyReport(month: number, year: number) {
     try {
@@ -17,7 +18,7 @@ export async function getMonthlyReport(month: number, year: number) {
             where: { teacherId: session.user.id, isActive: true },
             include: {
                 attendance: true,
-                payments: true
+                agreements: true, payments: true
             },
             orderBy: { name: "asc" },
         })
@@ -38,21 +39,9 @@ export async function getMonthlyReport(month: number, year: number) {
                 // Use UTC to match the YYYY-MM-DD format sent by the dialog
                 return d.getUTCFullYear() === year && d.getUTCMonth() === month
             })
-            const paidThisMonth = monthPayments.reduce((sum, p) => sum + Number(p.amount), 0)
+            const paidThisMonth = monthPayments.reduce((sum, p) => sum + minor(p), 0) / 100
 
-            // 2. Lifetime Status (Cycle based)
-            const totalPresents = student.attendance.filter(a => a.status === "PRESENT").length
-            const totalPaid = student.payments.reduce((sum, p) => sum + Number(p.amount), 0)
-            const paidCycles = Math.floor(totalPaid / (Number(student.monthlyFee) || 1))
-
-            const progress = dateUtils.getStudentProgress(totalPresents, student.monthlyQuota, paidCycles)
-
-            // Required cycles = how many cycles has the student entered
-            const totalRequiredCycles = Math.ceil(totalPresents / (student.monthlyQuota || 12))
-            const totalRequiredAmount = totalRequiredCycles * Number(student.monthlyFee)
-
-            const pending = Math.max(0, totalRequiredAmount - totalPaid)
-
+            const { progress, due: pending, active, status } = ledger(student)
             totalCollected += Number(paidThisMonth)
             totalPending += Number(pending)
 
@@ -61,20 +50,20 @@ export async function getMonthlyReport(month: number, year: number) {
                 name: student.name,
                 present: Number(presentCount),
                 absent: Number(absentCount),
-                quota: Number(student.monthlyQuota || 12),
+                plan: active.kind, quota: active.kind === "PACKAGE" ? active.classes : 0,
                 batchProgress: Number(progress.displayCount),
-                fee: Number(student.monthlyFee),
+                fee: active.paise / 100,
                 paid: Number(paidThisMonth),
                 pending: Number(pending),
-                status: pending === 0 ? "PAID" : totalPaid > (totalRequiredAmount - Number(student.monthlyFee)) ? "PARTIAL" : "PENDING"
+                status
             }
         })
 
         return {
             reportData: studentReports,
             summary: {
-                totalCollected,
-                totalPending
+                totalCollected: Number(totalCollected.toFixed(2)),
+                totalPending: Number(totalPending.toFixed(2))
             }
         }
     } catch (error) {

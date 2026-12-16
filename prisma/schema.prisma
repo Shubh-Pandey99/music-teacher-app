@@ -45,6 +45,7 @@ model Workspace {
 }
 
 model Student {
+  agreements   Agreement[]
   id           String       @id @default(cuid())
   teacherId    String
   teacher      Teacher      @relation(fields: [teacherId], references: [id])
@@ -93,6 +94,11 @@ model Attendance {
 }
 
 model Payment {
+  amountPaise  Int?
+  reference    String?       @unique
+  refundOf     String?
+  original     Payment?      @relation("Refund", fields: [refundOf], references: [id], onDelete: Restrict)
+  refunds      Payment[]     @relation("Refund")
   id           String        @id @default(cuid())
   studentId    String
   student      Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
@@ -154,4 +160,16 @@ model Lesson {
   revision  Int        @default(0)
 
   @@index([teacherId, day])
+}
+
+model Agreement {
+  id        String  @id @default(cuid())
+  studentId String
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  start     String
+  kind      String
+  paise     Int
+  classes   Int
+
+  @@unique([studentId, start])
 }

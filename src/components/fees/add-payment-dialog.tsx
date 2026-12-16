@@ -29,6 +29,7 @@ export function AddPaymentDialog({ students, initialMonth }: { initialMonth: str
     const [selectedStudent, setSelectedStudent] = useState("")
     const [amount, setAmount] = useState("")
     const [month, setMonth] = useState(initialMonth)
+    const [reference, setReference] = useState(() => crypto.randomUUID())
     const [notes, setNotes] = useState("")
 
     const selectedInfo = students.find(s => s.id === selectedStudent)
@@ -45,6 +46,7 @@ export function AddPaymentDialog({ students, initialMonth }: { initialMonth: str
             formData.append("amount", amount)
             formData.append("monthPaidFor", `${month}-01`)
             formData.append("notes", notes)
+            formData.append("reference", reference)
 
             const result = await addPayment(formData)
             if (result.success) {
@@ -54,6 +56,7 @@ export function AddPaymentDialog({ students, initialMonth }: { initialMonth: str
                 setMonth(initialMonth)
                 setAmount("")
                 setNotes("")
+                setReference(crypto.randomUUID())
             } else {
                 toast.error(result.error || "Failed to record payment")
             }
@@ -64,7 +67,7 @@ export function AddPaymentDialog({ students, initialMonth }: { initialMonth: str
         setSelectedStudent(val)
         const s = students.find(s => s.id === val)
         if (s) {
-            setAmount(s.monthlyFee.toString())
+            setAmount((s.remaining || s.monthlyFee).toString())
         }
     }
 
@@ -117,7 +120,7 @@ export function AddPaymentDialog({ students, initialMonth }: { initialMonth: str
                     <div className="space-y-1.5">
                         <Label className="text-sm font-semibold text-foreground/80">Amount (₹)</Label>
                         <Input
-                            type="number"
+                            type="number" step="0.01"
                             value={amount}
                             onChange={(e) => setAmount(e.target.value)}
                             required

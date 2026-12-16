@@ -1,14 +1,15 @@
 
 "use server"
 
+import { ledger, minor } from "@/lib/billing"
 import { prisma } from "@/lib/prisma"
 import { auth } from "@/auth"
 import { z } from "zod"
-import { dateUtils, getAuthorizedSession, refreshClassViews, type ActionResponse } from "@/lib/action-utils"
+import { getAuthorizedSession, refreshClassViews, type ActionResponse } from "@/lib/action-utils"
 
 const PaymentSchema = z.object({
     studentId: z.string(),
-    amount: z.coerce.number().min(0.01),
+    amount: z.coerce.number().min(0.01).max(20000000).multipleOf(0.01),
     monthPaidFor: z.iso.date().refine(value => value.endsWith("-01")),
     notes: z.string().nullish(),
 })
@@ -22,41 +23,23 @@ export async function getFeeStatus(month: number, year: number) {
         const studentsWithData = await prisma.student.findMany({
             where: { teacherId: session.user.id, isActive: true },
             include: {
-                payments: true,
+                agreements: true, payments: true,
                 attendance: { where: { status: "PRESENT" } }
             },
             orderBy: { name: "asc" },
         })
 
         return studentsWithData.map((student) => {
-            // 1. Calculate historical paid
-            const totalPaid = student.payments.reduce((sum, p) => sum + Number(p.amount), 0)
-            const paidCycles = Math.floor(totalPaid / (Number(student.monthlyFee) || 1))
-
+            const { progress, due: remaining, active, status, paid: totalPaid } = ledger(student)
             // 2. Calculate month-specific paid (for UI indicator only)
             const paidThisMonth = student.payments.filter(p => {
                 const d = new Date(p.monthPaidFor)
                 return d.getUTCFullYear() === year && d.getUTCMonth() === month
-            }).reduce((sum, p) => sum + Number(p.amount), 0)
-
-            // 3. Calculate progress and status
-            const totalPresents = student.attendance.length
-            const progress = dateUtils.getStudentProgress(totalPresents, student.monthlyQuota, paidCycles)
-
-            // Required cycles for financial calculation
-            const totalRequiredCycles = Math.ceil(totalPresents / (student.monthlyQuota || 12))
-            const totalRequiredAmount = totalRequiredCycles * Number(student.monthlyFee)
-
-            const remaining = Math.max(0, totalRequiredAmount - Number(totalPaid))
-
-            let status = "PAID"
-            if (remaining > 0) {
-                status = Number(totalPaid) > (totalRequiredAmount - Number(student.monthlyFee)) ? "PARTIAL" : "PENDING"
-            }
+            }).reduce((sum, p) => sum + minor(p), 0) / 100
 
             return {
                 ...student,
-                monthlyFee: Number(student.monthlyFee),
+                monthlyFee: active.paise / 100,
                 totalPaid: Number(totalPaid),
                 paidThisMonth: Number(paidThisMonth),
                 remaining: Number(remaining),
@@ -91,6 +74,8 @@ export async function addPayment(formData: FormData): Promise<ActionResponse> {
         }
 
         const { studentId, amount, monthPaidFor, notes } = validated.data
+        const reference = z.uuid().safeParse(formData.get("reference"))
+        if (!reference.success) return { success: false, error: "Missing payment reference" }
         const paymentDate = new Date(monthPaidFor)
 
         const student = await prisma.student.findUnique({
@@ -113,6 +98,8 @@ export async function addPayment(formData: FormData): Promise<ActionResponse> {
             data: {
                 studentId,
                 amount: Number(amount),
+                amountPaise: Math.round(amount * 100),
+                reference: reference.data,
                 monthPaidFor: paymentDate,
                 notes,
                 status: "PAID",
@@ -170,6 +157,7 @@ export async function deletePayment(paymentId: string): Promise<ActionResponse> 
             return { success: false, error: "Unauthorized or Payment not found" }
         }
 
+        if (payment.refundOf) return { success: false, error: "Refund records must be retained." }
         await prisma.payment.delete({
             where: { id: paymentId }
         })

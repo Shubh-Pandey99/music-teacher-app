@@ -1,4 +1,5 @@
 
+import { Balance } from "@/components/students/balance"
 import { getStudent } from "@/lib/actions/student"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
@@ -8,7 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import { Edit, ArrowLeft } from "lucide-react"
 import { DeleteStudentButton } from "@/components/students/delete-button"
 
-export default async function StudentProfilePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function StudentProfilePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ billing?: string }> }) {
     const { id } = await params
     const student = await getStudent(id)
 
@@ -53,7 +54,7 @@ export default async function StudentProfilePage({ params }: { params: Promise<{
                     </CardHeader>
                     <CardContent className="space-y-2">
                         <div>
-                            <span className="font-medium">Fee per cycle:</span> ₹{student.monthlyFee}
+                            <span className="font-medium">Original fee per cycle:</span> ₹{student.monthlyFee}
                         </div>
                         <div>
                             <span className="font-medium">Schedule:</span> {schedule.join(", ")}
@@ -65,6 +66,7 @@ export default async function StudentProfilePage({ params }: { params: Promise<{
                 </Card>
             </div>
 
+            <Balance id={id} result={(await searchParams).billing} />
             <div className="flex gap-4">
                 <Button asChild>
                     <Link href={`/students/${student.id}/edit`}>

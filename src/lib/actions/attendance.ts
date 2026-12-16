@@ -3,6 +3,7 @@
 
 import { localDay } from "@/lib/session-days"
 import { z } from "zod"
+import { ledger } from "@/lib/billing"
 import { prisma } from "@/lib/prisma"
 
 const attendanceStatusSchema = z.enum(["PRESENT", "ABSENT", "HOLIDAY", "CANCELLED"])
@@ -16,7 +17,7 @@ const upsertAttendanceSchema = z.object({
 
 
 
-import { dateUtils, getAuthorizedSession, refreshClassViews, type ActionResponse } from "@/lib/action-utils"
+import { getAuthorizedSession, refreshClassViews, type ActionResponse } from "@/lib/action-utils"
 
 
 export async function getAttendanceByDate(date: Date) {
@@ -53,20 +54,19 @@ export async function getAttendanceByDate(date: Date) {
             where: { teacherId: session.user.id, isActive: true },
             include: {
                 attendance: { where: { status: "PRESENT" } },
-                payments: true
+                agreements: true, payments: true
             }
         })
 
+        const limits = new Map<string, number>()
         const countsMap: Record<string, number> = {}
         studentsData.forEach(s => {
-            const totalPaid = s.payments.reduce((sum, p) => sum + Number(p.amount), 0)
-            const paidCycles = Math.floor(totalPaid / (Number(s.monthlyFee) || 1))
-
-            const progress = dateUtils.getStudentProgress(s.attendance.length, s.monthlyQuota, paidCycles)
+            const { progress, active } = ledger(s)
+            limits.set(s.id, active.kind === "PACKAGE" ? active.classes : 0)
             countsMap[s.id] = Number(progress.displayCount)
         })
 
-        return { success: true, students, attendance, monthlyCounts: countsMap }
+        return { success: true, students: students.map(s => ({ ...s, monthlyQuota: limits.get(s.id) ?? s.monthlyQuota })), attendance, monthlyCounts: countsMap }
     } catch (error) {
         console.error("getAttendanceByDate Error:", error)
         return { success: false, error: "Failed to load attendance data", students: [], attendance: [], monthlyCounts: {} }
@@ -96,7 +96,8 @@ export async function upsertAttendance(rawStudentId: string, rawDate: Date, rawS
 
         const student = await prisma.student.findUnique({
             where: { id: studentId },
-            select: { id: true, teacherId: true, monthlyQuota: true, joiningDate: true, isActive: true, monthlyFee: true }
+            select: { id: true, teacherId: true, monthlyQuota: true, joiningDate: true, isActive: true, monthlyFee: true, agreements: true, payments: true,
+                attendance: { where: { status: "PRESENT", NOT: { date: normalizedDate, sessionKey: "daily" } } } }
         })
 
         if (!student || student.teacherId !== session.user.id) {
@@ -111,25 +112,9 @@ export async function upsertAttendance(rawStudentId: string, rawDate: Date, rawS
             return { success: false, error: "Cannot mark attendance before student joining date" }
         }
 
-        const totalPresents = await prisma.attendance.count({
-            where: {
-                studentId,
-                status: "PRESENT",
-                NOT: { date: normalizedDate, sessionKey: "daily" }
-            }
-        })
-
-        const totalPaid = await prisma.payment.aggregate({
-            where: { studentId },
-            _sum: { amount: true }
-        })
-
-        const quota = student.monthlyQuota || 12
-        const paidCycles = Math.floor(Number(totalPaid._sum.amount || 0) / (Number(student.monthlyFee) || 1))
-
-        // A class is 'Extra' if the total count (including this one if it's PRESENT) 
-        // exceeds the total paid capacity.
-        const isExtra = status === "PRESENT" && (totalPresents + 1 > (paidCycles * quota))
+        const isExtra = status === "PRESENT" && ledger({
+            ...student, attendance: [...student.attendance, { date: normalizedDate, status }],
+        }).due > 0
 
         await prisma.attendance.upsert({
             where: {

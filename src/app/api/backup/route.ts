@@ -19,6 +19,7 @@ export async function GET() {
                 include: {
                     schedules: true,
                     attendance: true,
+                    agreements: true,
                     payments: true
                 }
             }

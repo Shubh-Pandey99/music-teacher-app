@@ -10,7 +10,7 @@ const StudentSchema = z.object({
     name: z.string().trim().min(1, "Name is required"),
     parentName: z.string().nullable().optional(),
     phone: z.string().nullable().optional(),
-    monthlyFee: z.coerce.number().min(0, "Fee must be positive"),
+    monthlyFee: z.coerce.number().max(20000000).multipleOf(0.01).min(0, "Fee must be positive"),
     monthlyQuota: z.coerce.number().int().min(1).max(31, "Quota cannot exceed days in a month").default(12),
     joiningDate: z.iso.date().nullable().optional(),
     scheduleDays: z.array(z.enum(["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"])).min(1, "Select at least one day"),
@@ -139,6 +139,9 @@ export async function updateStudent(id: string, formData: FormData): Promise<Act
             return { success: false, error: "You don't have permission to update this student." }
         }
 
+        if (data.monthlyFee !== existing.monthlyFee || data.monthlyQuota !== existing.monthlyQuota) {
+            return { success: false, error: "Add a dated plan from the student profile to change pricing." }
+        }
         await prisma.student.update({
             where: { id },
             data: {

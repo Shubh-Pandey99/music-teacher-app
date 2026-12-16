@@ -1,10 +1,11 @@
 
 "use server"
 
+import { ledger } from "@/lib/billing"
 import { prisma } from "@/lib/prisma"
 import { localDay } from "@/lib/session-days"
 import { auth } from "@/auth"
-import { dateUtils } from "@/lib/action-utils"
+
 
 export async function getDashboardStats() {
     try {
@@ -50,7 +51,7 @@ export async function getDashboardStats() {
         const allStudentsWithData = await prisma.student.findMany({
             where: { teacherId: session.user.id, isActive: true },
             include: {
-                payments: true,
+                agreements: true, payments: true,
                 attendance: { where: { status: "PRESENT" } }
             },
             orderBy: { name: "asc" }
@@ -61,25 +62,13 @@ export async function getDashboardStats() {
         const studentProgress = []
 
         for (const student of allStudentsWithData) {
-            // Calculate historical paid
-            const totalPaid = student.payments.reduce((sum, p) => sum + Number(p.amount), 0)
-            const paidCycles = Math.floor(totalPaid / (Number(student.monthlyFee) || 1))
-
-            // Calculate progress based on attendance and paid cycles
-            const progress = dateUtils.getStudentProgress(Number(student.attendance.length), Number(student.monthlyQuota), paidCycles)
-
-            // Total amount they SHOULD have paid for all cycles they've entered
-            const totalRequiredCycles = Math.ceil(student.attendance.length / (student.monthlyQuota || 12))
-            const totalRequiredAmount = totalRequiredCycles * Number(student.monthlyFee)
-
-            const pending = Math.max(0, totalRequiredAmount - Number(totalPaid))
-
+            const { progress, due: pending, active } = ledger(student)
             if (pending > 0) {
                 totalPendingAmount = Number(totalPendingAmount) + Number(pending)
                 studentsWithPendingFees.push({
                     id: student.id,
                     name: student.name,
-                    monthlyFee: Number(student.monthlyFee),
+                    monthlyFee: active.paise / 100,
                     pending: Number(pending)
                 })
             }
@@ -87,7 +76,7 @@ export async function getDashboardStats() {
             studentProgress.push({
                 id: student.id,
                 name: student.name,
-                monthlyQuota: Number(student.monthlyQuota || 12),
+                plan: active.kind, monthlyQuota: active.classes,
                 completed: Number(progress.displayCount) // Shows 2/12 if paid, or 14/12 if unpaid
             })
         }
@@ -130,7 +119,7 @@ export async function getDashboardStats() {
             totalStudents: Number(totalStudents),
             presentToday: Number(presentToday),
             scheduledTodayCount: scheduledTodayCount + lessons.reduce((sum, l) => sum + l.group._count.enrolments, 0),
-            totalPendingAmount: Number(totalPendingAmount),
+            totalPendingAmount: Number(totalPendingAmount.toFixed(2)),
             studentsWithPendingFees,
             absentAlerts,
             studentProgress,

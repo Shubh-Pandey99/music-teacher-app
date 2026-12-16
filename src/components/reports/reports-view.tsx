@@ -10,7 +10,7 @@ import { attendanceRate, csvName } from "@/lib/report-utils"
 
 interface ReportStudent {
     id: string; name: string; present: number; absent: number
-    quota: number; batchProgress: number; fee: number; paid: number; pending: number; status: string
+    plan: string; quota: number; batchProgress: number; fee: number; paid: number; pending: number; status: string
 }
 
 interface ReportSummary { totalCollected: number; totalPending: number }
@@ -20,7 +20,7 @@ export function ReportsView({ data, summary, month, year }: {
 }) {
     const handleExportCSV = () => {
         const headers = ["Name", "Present", "Absent", "Quota", "Fee", "Paid this month", "Current pending", "Current status"]
-        const rows = data.map(s => [csvName(s.name), s.present, s.absent, s.quota, s.fee, s.paid, s.pending, s.status])
+        const rows = data.map(s => [csvName(s.name), s.present, s.absent, s.quota || s.plan, s.fee, s.paid, s.pending, s.status])
         const csv = [headers, ...rows].map(row => row.join(",")).join("\r\n")
         const url = URL.createObjectURL(new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" }))
         const a = document.createElement("a")
@@ -73,7 +73,7 @@ export function ReportsView({ data, summary, month, year }: {
                             <TableRow key={student.id}>
                                 <TableCell className="font-semibold">{student.name}</TableCell>
                                 <TableCell data-label="Attendance">{student.present} / {student.present + student.absent}</TableCell>
-                                <TableCell data-label="Current cycle">{student.batchProgress} / {student.quota}</TableCell>
+                                <TableCell data-label="Current cycle">{student.batchProgress} / {student.quota || student.plan.toLowerCase()}</TableCell>
                                 <TableCell data-label="Fee">₹{student.fee.toLocaleString("en-IN")}</TableCell>
                                 <TableCell data-label="Paid this month">₹{student.paid.toLocaleString("en-IN")}</TableCell>
                                 <TableCell data-label="Current dues">₹{student.pending.toLocaleString("en-IN")}</TableCell>

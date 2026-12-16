@@ -180,7 +180,7 @@ export function StudentForm({ student, defaults, isEditing = false }: StudentFor
                         <FormItem>
                             <FormLabel>Fee per cycle (₹)</FormLabel>
                             <FormControl>
-                                <Input type="number" {...field} />
+                                <Input type="number" readOnly={isEditing} step="0.01" {...field} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -193,10 +193,10 @@ export function StudentForm({ student, defaults, isEditing = false }: StudentFor
                         <FormItem>
                             <FormLabel>Classes per cycle</FormLabel>
                             <FormControl>
-                                <Input type="number" {...field} />
+                                <Input type="number" readOnly={isEditing} step="0.01" {...field} />
                             </FormControl>
                             <FormDescription>
-                                A new fee is due when the next cycle starts.
+                                {isEditing ? "Change pricing from the student profile." : "A new fee is due when the next cycle starts."}
                             </FormDescription>
                             <FormMessage />
                         </FormItem>

@@ -37,6 +37,7 @@ export default async function DashboardPage() {
                     {!stats.studentProgress.length && <p className="border-t py-6 text-sm text-muted-foreground">Add a student to start tracking lessons.</p>}
                     {stats.studentProgress.map(student => {
                         const { id, name, completed, monthlyQuota } = student
+                        if (student.plan !== "PACKAGE") return <Link key={id} className="block border-t py-4 text-sm" href={`/students/${id}`}>{name} · {student.plan.toLowerCase()} · {completed} attended on plan</Link>
                         const left = monthlyQuota - completed
                         return (
                             <Link key={id} href={`/students/${id}`} className="block border-t py-4 hover:text-primary">
