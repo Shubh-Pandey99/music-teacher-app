@@ -29,8 +29,9 @@ export async function GET() {
         return new Response("No data found", { status: 404 })
     }
 
-    const [workspace, courses] = await Promise.all([getWorkspace(), getCourses()])
-    const json = JSON.stringify({ ...backupData, workspace, courses }, null, 2)
+    const [workspace, courses, lessons] = await Promise.all([getWorkspace(), getCourses(),
+        prisma.lesson.findMany({ where: { teacherId: session.user.id } })])
+    const json = JSON.stringify({ ...backupData, workspace, courses, lessons }, null, 2)
 
     return new Response(json, {
         headers: {

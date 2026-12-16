@@ -4,6 +4,8 @@ import { getWorkspace } from "@/lib/workspace"
 import { Metric } from "@/components/metric"
 import { getDashboardStats } from "@/lib/actions/dashboard"
 
+export const dynamic = "force-dynamic"
+
 export default async function DashboardPage() {
     const [stats, workspace] = await Promise.all([getDashboardStats(), getWorkspace()])
     if (!stats) return <p>Sign in to view your dashboard.</p>
@@ -23,7 +25,7 @@ export default async function DashboardPage() {
             </header>
             <div className="metric-row sm:grid-cols-3">
                 <Metric icon={Users} label="Active students" value={stats.totalStudents} detail="On your roster" />
-                <Metric icon={UserCheck} label="Present today" value={stats.presentToday} detail={`${stats.scheduledTodayCount} scheduled today`} />
+                <Metric icon={UserCheck} label="Present marks today" value={stats.presentToday} detail={`${stats.scheduledTodayCount} planned marks today`} />
                 <Metric icon={Banknote} label="Pending fees" value={`₹${stats.totalPendingAmount.toLocaleString("en-IN")}`} detail="Across all cycles" />
             </div>
             <div className="grid gap-6 lg:grid-cols-[1.7fr_1fr] items-start">

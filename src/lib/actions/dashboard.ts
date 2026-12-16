@@ -2,6 +2,7 @@
 "use server"
 
 import { prisma } from "@/lib/prisma"
+import { localDay } from "@/lib/session-days"
 import { auth } from "@/auth"
 import { dateUtils } from "@/lib/action-utils"
 
@@ -10,7 +11,7 @@ export async function getDashboardStats() {
         const session = await auth()
         if (!session?.user?.id) return null
 
-        const today = new Date()
+        const today = new Date(localDay())
         today.setHours(0, 0, 0, 0)
         const tomorrow = new Date(today)
         tomorrow.setDate(tomorrow.getDate() + 1)
@@ -18,7 +19,7 @@ export async function getDashboardStats() {
         const dayName = today.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase().substring(0, 3) // MON, TUE
 
         // 1. Total Students & Today's Scheduled
-        const [totalStudents, scheduledTodayCount] = await Promise.all([
+        const [totalStudents, scheduledTodayCount, lessons] = await Promise.all([
             prisma.student.count({
                 where: { teacherId: session.user.id, isActive: true },
             }),
@@ -28,6 +29,11 @@ export async function getDashboardStats() {
                     isActive: true,
                     schedules: { some: { day: dayName } }
                 },
+            }),
+            prisma.lesson.findMany({ where: { teacherId: session.user.id, day: localDay(), state: "Scheduled" },
+                select: { group: { select: { _count: { select: { enrolments: { where: {
+                    student: { isActive: true, joiningDate: { lt: tomorrow } }
+                } } } } } } },
             })
         ])
 
@@ -123,7 +129,7 @@ export async function getDashboardStats() {
         return {
             totalStudents: Number(totalStudents),
             presentToday: Number(presentToday),
-            scheduledTodayCount: Number(scheduledTodayCount),
+            scheduledTodayCount: scheduledTodayCount + lessons.reduce((sum, l) => sum + l.group._count.enrolments, 0),
             totalPendingAmount: Number(totalPendingAmount),
             studentsWithPendingFees,
             absentAlerts,

@@ -1,7 +1,8 @@
 
 import { getAttendanceByDate } from "@/lib/actions/attendance"
 import { AttendanceView } from "@/components/attendance/attendance-view"
-import { format } from "date-fns"
+import { Sessions } from "@/components/attendance/sessions"
+import { day, localDay } from "@/lib/session-days"
 
 export default async function AttendancePage({
     searchParams,
@@ -9,8 +10,8 @@ export default async function AttendancePage({
     searchParams: Promise<{ date?: string }>
 }) {
     const { date: dateParam } = await searchParams
-    const dateStr = dateParam || format(new Date(), "yyyy-MM-dd")
-    const date = new Date(dateStr + "T00:00:00")
+    const dateStr = day.safeParse(dateParam).data ?? localDay()
+    const date = new Date(dateStr)
 
     const result = await getAttendanceByDate(date)
 
@@ -39,11 +40,12 @@ export default async function AttendancePage({
                 <p className="text-muted-foreground font-medium">Daily roll call & class tracking</p>
             </div>
 
+            <Sessions day={dateStr} />
             <AttendanceView
                 students={students}
                 attendance={attendance}
                 monthlyCounts={monthlyCounts}
-                date={date}
+                date={dateStr}
             />
         </div>
     )
