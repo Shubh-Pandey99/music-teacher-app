@@ -27,8 +27,9 @@ export function SessionForm({ owner, children, actions, bulk = false }: {
         } catch {
             if (operation === "Save roll") {
                 try {
-                    queueRoll(owner, form)
-                    setError("Saved on this device. Reconnect and sync from Attendance.")
+                    setError(queueRoll(owner, form)
+                        ? "Saved on this device. Reconnect and sync from Attendance."
+                        : "Your earlier roll was kept. These edits were not saved. Review pending rolls before retrying.")
                 } catch { setError("Storage unavailable. Keep this page open and retry when connected.") }
             } else setError("Connection interrupted. Check the roll before trying again.")
         }
