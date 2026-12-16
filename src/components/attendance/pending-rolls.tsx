@@ -3,20 +3,14 @@
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 
-const prefix = "teacherpro:roll:"
+import { pendingKeys, rollPrefix } from "@/lib/roll-queue"
+
 const change = "roll-queued"
 
 export function queueRoll(owner: string, form: FormData) {
-    const key = prefix + owner + ":" + form.get("id")
+    const key = rollPrefix(owner) + form.get("id")
     localStorage.setItem(key, JSON.stringify(Object.fromEntries(form)))
     window.dispatchEvent(new Event(change))
-}
-
-export function confirmSignOut() {
-    const keys = Object.keys(localStorage).filter(k => k.startsWith(prefix))
-    if (keys.length && !confirm("Signing out discards all pending rolls on this device. Discard them?")) return false
-    keys.forEach(key => localStorage.removeItem(key))
-    return true
 }
 
 export function PendingRolls({ owner }: { owner: string }) {
@@ -24,7 +18,10 @@ export function PendingRolls({ owner }: { owner: string }) {
     const [message,setMessage] = useState("")
     const [busy,setBusy] = useState(false)
     useEffect(() => {
-        const read = () => setKeys(Object.keys(localStorage).filter(k => k.startsWith(prefix + owner + ":")))
+        const read = () => {
+            try { setKeys(pendingKeys(owner)) }
+            catch { setKeys([]) }
+        }
         read()
         window.addEventListener(change, read)
         window.addEventListener("storage", read)
@@ -34,10 +31,10 @@ export function PendingRolls({ owner }: { owner: string }) {
         }
     }, [owner])
     async function sync(key: string) {
-        const raw = localStorage.getItem(key)
-        if (!raw) return
         setBusy(true)
         try {
+            const raw = localStorage.getItem(key)
+            if (!raw) return
             const form = new FormData()
             for (const [field,value] of Object.entries(JSON.parse(raw))) form.set(field,String(value))
             const res = await fetch("/api/lessons", { method: "POST", body: form, headers: { "X-TeacherPro": owner } })
@@ -46,7 +43,7 @@ export function PendingRolls({ owner }: { owner: string }) {
                 if (localStorage.getItem(key) === raw) localStorage.removeItem(key)
                 location.reload()
             }
-        } catch { setMessage("Still offline. Reconnect and retry.") }
+        } catch { setMessage("Could not sync. Check your connection and device storage.") }
         finally { setBusy(false) }
     }
     if (!keys.length) return null
@@ -57,8 +54,10 @@ export function PendingRolls({ owner }: { owner: string }) {
             <Button disabled={busy} onClick={() => sync(k)}>Sync</Button>
             <Button disabled={busy} variant="outline" onClick={() => {
                 if (confirm("Discard this unsynced roll?")) {
-                    localStorage.removeItem(k)
-                    window.dispatchEvent(new Event(change))
+                    try {
+                        localStorage.removeItem(k)
+                        window.dispatchEvent(new Event(change))
+                    } catch { setMessage("Could not discard this roll. Check device storage.") }
                 }
             }}>Discard</Button>
         </div>)}

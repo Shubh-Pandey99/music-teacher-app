@@ -1,8 +1,9 @@
 
 "use client"
 
-import { confirmSignOut } from "@/components/attendance/pending-rolls"
-import { signOut } from "next-auth/react"
+import { signOutWithRolls } from "@/lib/roll-queue"
+import { useState } from "react"
+import { toast } from "sonner"
 import { LogOut } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {
@@ -24,9 +25,20 @@ interface LogoutButtonProps {
 }
 
 export function LogoutButton({ className, hideText = false, children }: LogoutButtonProps) {
+    const [busy, setBusy] = useState(false)
+    async function logout() {
+        setBusy(true)
+        try {
+            if (await signOutWithRolls()) window.location.replace("/login")
+        } catch {
+            toast.error("Could not confirm sign-out. Reconnect and try again.")
+        } finally {
+            setBusy(false)
+        }
+    }
     return (
         <AlertDialog>
-            <AlertDialogTrigger asChild>
+            <AlertDialogTrigger asChild disabled={busy}>
                 {children ? children : (
                     <button aria-label="Sign out"
                         className={cn(
@@ -51,7 +63,7 @@ export function LogoutButton({ className, hideText = false, children }: LogoutBu
                 <AlertDialogFooter>
                     <AlertDialogCancel className="rounded-xl border-border/40">Cancel</AlertDialogCancel>
                     <AlertDialogAction
-                        onClick={() => { if (confirmSignOut()) void signOut({ callbackUrl: "/login" }) }}
+                        disabled={busy} onClick={logout}
                         className="bg-red-600 hover:bg-red-700 rounded-xl"
                     >
                         Sign Out
