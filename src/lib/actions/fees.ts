@@ -1,6 +1,7 @@
 
 "use server"
 
+import { Prisma } from "@prisma/client"
 import { ledger, minor } from "@/lib/billing"
 import { prisma } from "@/lib/prisma"
 import { auth } from "@/auth"
@@ -76,6 +77,8 @@ export async function addPayment(formData: FormData): Promise<ActionResponse> {
         const { studentId, amount, monthPaidFor, notes } = validated.data
         const reference = z.uuid().safeParse(formData.get("reference"))
         if (!reference.success) return { success: false, error: "Missing payment reference" }
+        const bank = String(formData.get("bankReference") ?? "").trim().toUpperCase()
+        if (bank && !/^[A-Z0-9]{6,64}$/.test(bank)) return { success: false, error: "Invalid bank reference" }
         const paymentDate = new Date(monthPaidFor)
 
         const student = await prisma.student.findUnique({
@@ -99,7 +102,7 @@ export async function addPayment(formData: FormData): Promise<ActionResponse> {
                 studentId,
                 amount: Number(amount),
                 amountPaise: Math.round(amount * 100),
-                reference: reference.data,
+                reference: bank ? session.user.id + ":" + bank : reference.data,
                 monthPaidFor: paymentDate,
                 notes,
                 status: "PAID",
@@ -110,6 +113,8 @@ export async function addPayment(formData: FormData): Promise<ActionResponse> {
 
         return { success: true }
     } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")
+            return { success: false, error: "Payment reference already recorded. Check the receipt." }
         console.error("addPayment Error:", error)
         return { success: false, error: "Failed to add payment" }
     }

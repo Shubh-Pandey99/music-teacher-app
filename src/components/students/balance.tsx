@@ -1,5 +1,7 @@
 import { getAuthorizedSession } from "@/lib/action-utils"
 import { changeBilling } from "@/lib/actions/agreements"
+import Link from "next/link"
+import { Reminder } from "./reminder"
 import { ledger, minor } from "@/lib/billing"
 import { prisma } from "@/lib/prisma"
 import { localDay } from "@/lib/session-days"
@@ -46,11 +48,13 @@ export async function Balance({ id, result }: { id: string; result?: string }) {
                 <Button>Save plan</Button>
             </form>
         </details>
+        {bill.due > 0 && <Reminder name={account.name} phone={account.phone} due={bill.due} />}
         <details><summary className="cursor-pointer">Payments and refunds</summary>
             {account.payments.map(p => {
                 const left = minor(p) + p.refunds.reduce((sum,r) => sum + minor(r), 0)
                 return <div key={p.id} className="space-y-2 border-t py-3">
                     <p>{localDay("Asia/Kolkata", p.date)} · {p.id.slice(-8)} · ₹{minor(p) / 100}{p.refundOf && " against " + p.refundOf.slice(-8)}</p>
+                    <Link className="underline" href={`/students/receipt/${p.id}`}>View receipt</Link>
                     {left > 0 && <form action={action} className="flex flex-wrap items-end gap-2">
                         <input type="hidden" name="refundOf" value={p.id} />
                         <input type="hidden" name="reference" value={crypto.randomUUID()} />

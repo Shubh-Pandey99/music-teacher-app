@@ -34,7 +34,7 @@ export function AddPaymentDialog({ students, initialMonth }: { initialMonth: str
 
     const selectedInfo = students.find(s => s.id === selectedStudent)
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
         if (Number(amount) <= 0) {
             toast.error("Please enter a valid amount")
@@ -47,6 +47,7 @@ export function AddPaymentDialog({ students, initialMonth }: { initialMonth: str
             formData.append("monthPaidFor", `${month}-01`)
             formData.append("notes", notes)
             formData.append("reference", reference)
+            formData.append("bankReference", String(new FormData(e.currentTarget).get("bankReference") ?? ""))
 
             const result = await addPayment(formData)
             if (result.success) {
@@ -116,6 +117,9 @@ export function AddPaymentDialog({ students, initialMonth }: { initialMonth: str
                         />
                     </div>
 
+                    <label className="block text-sm">Confirmed bank reference (optional)
+                        <Input name="bankReference" maxLength={64} pattern="[a-zA-Z0-9]{6,64}" />
+                    </label>
                     {/* Amount */}
                     <div className="space-y-1.5">
                         <Label className="text-sm font-semibold text-foreground/80">Amount (₹)</Label>

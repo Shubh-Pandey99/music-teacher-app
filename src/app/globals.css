@@ -148,3 +148,8 @@
     color: var(--muted-foreground);
   }
 }
+
+@media print {
+    nav, aside, header, [data-sonner-toaster] { display: none !important; }
+    body, article { background: white !important; color: black !important; }
+}

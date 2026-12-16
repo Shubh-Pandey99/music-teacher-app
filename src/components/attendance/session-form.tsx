@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, type FormEvent } from "react"
+import { queueRoll } from "./pending-rolls"
 import { Button } from "@/components/ui/button"
 
 export function SessionForm({ owner, children, actions, bulk = false }: {
@@ -13,18 +14,23 @@ export function SessionForm({ owner, children, actions, bulk = false }: {
         if (pending) return
         const form = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter)
         const operation = String(form.get("operation"))
-        if (["Clear roll", "Cancel", "Holiday"].includes(operation) && !confirm(operation + " for this session?")) return
+        if (["Undo save", "Clear roll", "Cancel", "Holiday"].includes(operation) && !confirm(operation + " for this session?")) return
         setPending(true)
         try {
             const response = await fetch("/api/lessons", { method: "POST", body: form, headers: { "X-TeacherPro": owner } })
-            if (response.ok) {
+            if (response.status === 204) {
                 if (form.has("day")) location.assign("/attendance?date=" + form.get("day"))
                 else location.reload()
                 return
             }
             setError(await response.text())
         } catch {
-            setError("Connection interrupted. Check the roll before trying again.")
+            if (operation === "Save roll") {
+                try {
+                    queueRoll(owner, form)
+                    setError("Saved on this device. Reconnect and sync from Attendance.")
+                } catch { setError("Storage unavailable. Keep this page open and retry when connected.") }
+            } else setError("Connection interrupted. Check the roll before trying again.")
         }
         setPending(false)
     }

@@ -9,7 +9,7 @@ const schedule = z.object({
 })
 const edit = z.object({
     id: z.string(), revision: z.coerce.number().int().nonnegative(),
-    operation: z.enum(["Save roll", "Move", "Cancel", "Holiday", "Make up", "Clear roll"]),
+    operation: z.enum(["Save roll", "Move", "Cancel", "Holiday", "Make up", "Clear roll", "Undo save"]),
 })
 const status = z.enum(["PRESENT", "ABSENT", ""])
 class Notice extends Error {}
@@ -34,20 +34,25 @@ export async function changeLesson(teacherId: string, form: FormData) {
             if (!active && operation !== "Make up") throw new Notice("This lesson is closed.")
             const stamp = new Date().toISOString()
             const log = (detail: string) => ({ revision: { increment: 1 }, history: { push: stamp + " · " + detail } })
-            if (operation === "Save roll" || operation === "Clear roll") {
+            if (operation === "Save roll" || operation === "Clear roll" || operation === "Undo save") {
                 if (lesson.day > localDay(lesson.zone)) throw new Notice("Future sessions cannot be marked.")
                 const students = await tx.student.findMany({ where: {
                     teacherId, isActive: true, enrolments: { some: { groupId: lesson.groupId } },
                     joiningDate: { lt: new Date(lesson.day + "T23:59:59.999Z") },
                 }, select: { id: true } })
                 const ids = new Set(students.map(s => s.id))
-                if (operation === "Save roll" && (students.some(s => !form.has("mark:" + s.id)) ||
+                if (operation !== "Undo save" && (students.some(s => !form.has("mark:" + s.id)) ||
                     Object.keys(values).some(k => k.startsWith("mark:") && !ids.has(k.slice(5))))) {
                     throw new Notice("The roster changed. Refresh to review it.")
                 }
+                const undo = operation === "Undo save" ? z.record(z.string(), status).parse(lesson.priorRoll) : null
+                if (undo && (Object.keys(undo).length !== ids.size || students.some(s => !(s.id in undo))))
+                    throw new Notice("The roster changed. Review the current roll instead.")
+                const saved = new Map(previous.map(a => [a.studentId, a.status]))
+                const priorRoll = undo ? Prisma.DbNull : Object.fromEntries(students.map(s => [s.id, saved.get(s.id) ?? ""]))
                 const date = new Date(lesson.day)
                 for (const { id: studentId } of students) {
-                    const mark = operation === "Clear roll" ? "" : status.parse(values["mark:" + studentId])
+                    const mark = undo ? undo[studentId] : operation === "Clear roll" ? "" : status.parse(values["mark:" + studentId])
                     if (!mark) await tx.attendance.deleteMany({ where: { studentId, sessionKey: id } })
                     else await tx.attendance.upsert({
                         where: { studentId_date_sessionKey: { studentId, date, sessionKey: id } },
@@ -56,7 +61,7 @@ export async function changeLesson(teacherId: string, form: FormData) {
                     })
                 }
                 const count = await tx.attendance.count({ where: { ...where, status: "PRESENT" } })
-                await tx.lesson.update({ where: { id, teacherId, revision }, data: log(operation + " · " + count + " present") })
+                await tx.lesson.update({ where: { id, teacherId, revision }, data: { priorRoll, ...log(operation + " · " + count + " present") } })
                 return
             }
             if (previous.length) throw new Notice("Clear saved marks before changing a lesson.")
@@ -65,7 +70,7 @@ export async function changeLesson(teacherId: string, form: FormData) {
             const state = moving ? "Scheduled" : operation === "Holiday" ? "Holiday" : "Cancelled"
             const slot = moving ? { day: day.parse(values.day), time: clock.parse(values.time) } : {}
             await tx.lesson.update({ where: { id, teacherId, revision }, data: {
-                ...slot, state, ...log(operation + " · " + lesson.day + " " + lesson.time),
+                ...slot, state, priorRoll: Prisma.DbNull, ...log(operation + " · " + lesson.day + " " + lesson.time),
             } })
         }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
         return ""

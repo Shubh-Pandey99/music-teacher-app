@@ -147,6 +147,7 @@ model Enrolment {
 }
 
 model Lesson {
+  priorRoll Json?
   id        String     @id @default(cuid())
   teacherId String
   groupId   String
