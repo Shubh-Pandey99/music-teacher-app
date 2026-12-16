@@ -38,3 +38,36 @@ export async function signOutWithRolls() {
     }
     return true
 }
+
+export function storeRoll(owner: string, form: FormData) {
+    const key = rollPrefix(owner) + form.get("id")
+    const raw = JSON.stringify(Object.fromEntries(form))
+    const previous = localStorage.getItem(key)
+    if (previous && previous !== raw) {
+        if (JSON.parse(previous).revision !== form.get("revision")) return false
+        if (!confirm("Replace your earlier unsynced marks for this session?")) return false
+        if (localStorage.getItem(key) !== previous) return false
+    }
+    localStorage.setItem(key, raw)
+    return true
+}
+
+export function removeUnchangedRoll(key: string, raw: string) {
+    if (localStorage.getItem(key) !== raw) return false
+    localStorage.removeItem(key)
+    return true
+}
+
+export function rollSummary(raw: string) {
+    try {
+        const marks = Object.entries(JSON.parse(raw)).filter(([field]) => field.startsWith("mark:"))
+        if (marks.length) {
+            const present = marks.filter(([, mark]) => mark === "PRESENT").length
+            const absent = marks.filter(([, mark]) => mark === "ABSENT").length
+            return `${present} present · ${absent} absent · ${marks.length - present - absent} unmarked`
+        }
+    } catch {
+        // Keep damaged records visible so the teacher can decide whether to discard them.
+    }
+    return "Marks unavailable"
+}
