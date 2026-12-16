@@ -4,8 +4,11 @@ import { prisma } from "@/lib/prisma"
 // Request-scoped so a warm process can see the migration on the next request.
 // Refuse partial schemas instead of exporting ambiguous attendance records.
 export const capabilities = cache(async () => {
-    const [schema] = await prisma.$queryRaw<{ lessons: boolean; keys: boolean; billing: boolean; portals: boolean; undo: boolean }[]>`
-        SELECT to_regclass('"Lesson"') IS NOT NULL AS lessons,
+    const [schema] = await prisma.$queryRaw<{ workspace: boolean; courses: boolean; lessons: boolean; keys: boolean; billing: boolean; portals: boolean; undo: boolean }[]>`
+        SELECT to_regclass('"Workspace"') IS NOT NULL AS workspace,
+               (to_regclass('"Course"') IS NOT NULL AND to_regclass('"ClassGroup"') IS NOT NULL
+                AND to_regclass('"Enrolment"') IS NOT NULL) AS courses,
+               to_regclass('"Lesson"') IS NOT NULL AS lessons,
                to_regclass('"Agreement"') IS NOT NULL AS billing,
                to_regclass('"TeachingPage"') IS NOT NULL AS portals,
                EXISTS (SELECT FROM pg_attribute WHERE attrelid = to_regclass('"Lesson"')

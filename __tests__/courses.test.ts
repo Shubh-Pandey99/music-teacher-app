@@ -8,6 +8,7 @@ vi.mock("@/lib/action-utils", () => ({
 }))
 vi.mock("@/lib/prisma", () => ({
     prisma: {
+        $queryRaw: vi.fn(async () => [{ courses: true }]),
         course: { findMany: vi.fn(), create: vi.fn() },
         classGroup: { create: vi.fn() },
         enrolment: { createMany: vi.fn(), deleteMany: vi.fn() },
@@ -58,4 +59,11 @@ describe("course ownership", () => {
         expect(prisma.classGroup.create).not.toHaveBeenCalled()
         expect(prisma.enrolment.deleteMany).not.toHaveBeenCalled()
     })
+})
+
+it("skips unavailable courses tables during a signed-in reload", async () => {
+    vi.clearAllMocks()
+    vi.mocked(prisma.$queryRaw).mockResolvedValueOnce([{ courses: false }])
+    expect(await getCourses()).toBe(null)
+    expect(prisma.course.findMany).not.toHaveBeenCalled()
 })
