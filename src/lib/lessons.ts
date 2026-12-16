@@ -64,6 +64,8 @@ export async function changeLesson(teacherId: string, form: FormData) {
                 await tx.lesson.update({ where: { id, teacherId, revision }, data: { priorRoll, ...log(operation + " · " + count + " present") } })
                 return
             }
+            if (await tx.trial.findFirst({ where: { lessonId: id, converted: false } }))
+                throw new Notice("Withdraw the trial offer in Workspace before changing this lesson.")
             if (previous.length) throw new Notice("Clear saved marks before changing a lesson.")
             if (operation === "Make up" && active) throw new Notice("Cancel the original lesson first.")
             const moving = operation === "Move" || operation === "Make up"

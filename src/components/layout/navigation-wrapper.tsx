@@ -14,7 +14,7 @@ export function NavigationWrapper({ children }: { children: React.ReactNode }) {
         if ("serviceWorker" in navigator && process.env.NODE_ENV === "production")
             navigator.serviceWorker.register("/worker.js").catch(() => undefined)
     }, [])
-    const isPublicPage = pathname === "/" || pathname === "/login" || pathname === "/signup"
+    const isPublicPage = pathname.startsWith("/learn/") || pathname === "/" || pathname === "/login" || pathname === "/signup"
 
     return (
         <div className="flex min-h-screen w-full flex-col md:flex-row">

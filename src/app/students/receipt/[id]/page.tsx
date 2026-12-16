@@ -8,7 +8,10 @@ import { Print } from "./print"
 export default async function Receipt({ params }: { params: Promise<{ id: string }> }) {
     const { user } = await getAuthorizedSession()
     const { id } = await params
-    const p = await prisma.payment.findFirst({ where: { id, student: { teacherId: user.id } },
+    const p = await prisma.payment.findFirst({ where: { id, student: { OR: [
+        { teacherId: user.id },
+        { grants: { some: { accountId: user.id, role: { in: ["GUARDIAN", "STUDENT"] } } } },
+    ] } },
         include: { student: { select: { name: true, teacher: { select: { name: true } } } }, refunds: true } })
     if (!p) notFound()
     return <article className="mx-auto max-w-xl space-y-4 rounded-xl border bg-card p-6">
