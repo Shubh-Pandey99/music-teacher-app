@@ -23,6 +23,7 @@ export default async function DashboardPage() {
                 </div>
                 <Link href="/attendance" className="studio-action">Take attendance <ArrowUpRight size={16} /></Link>
             </header>
+            <Link href="/dashboard/assistant" className="mr-5 inline-block text-sm underline">Teaching assistant</Link>
             <Link href="/workspace/access" className="inline-block text-sm underline">Shared classes and invitations</Link>
             <div className="metric-row sm:grid-cols-3">
                 <Metric icon={Users} label="Active students" value={stats.totalStudents} detail="On your roster" />

@@ -1,0 +1,33 @@
+import { expect, it, vi } from "vitest"
+import { parseQuestion } from "@/lib/assistant"
+import { ask } from "@/lib/actions/assistant"
+import { prisma } from "@/lib/prisma"
+
+vi.mock("@/lib/action-utils", () => ({ getAuthorizedSession: async () => ({ user: { id: "teacher" } }) }))
+vi.mock("@/lib/prisma", () => ({
+    prisma: { student: { findMany: vi.fn(async () => [{
+        id: "a", name: "Sam", monthlyFee: 100, monthlyQuota: 2, agreements: [], payments: [],
+        attendance: [{ date: new Date("2026-01-01"), status: "PRESENT" }],
+    }]) }, lesson: { findMany: vi.fn(async () => []) } },
+}))
+
+it("does not accept changes or impossible dates", () => {
+    expect(parseQuestion("mark Sam present")).toBeNull()
+    expect(parseQuestion("schedule 2026-02-29")).toBeNull()
+    expect(parseQuestion("classes tomorrow","2026-12-31")).toEqual({ kind: "schedule", day: "2027-01-01" })
+})
+
+it("uses the signed-in account and computed balances for both lookup and drafts", async () => {
+    const form = new FormData()
+    form.set("teacherId", "another")
+    form.set("question","reminder for Sam")
+    expect((await ask([],form))[0].text).toContain("₹100.00")
+    expect(prisma.student.findMany).toHaveBeenCalledWith(expect.objectContaining({
+        where: expect.objectContaining({ teacherId: "teacher", isActive: true }),
+    }))
+    form.set("question","schedule 2027-01-01")
+    await ask([],form)
+    expect(prisma.lesson.findMany).toHaveBeenCalledWith(expect.objectContaining({
+        where: { teacherId: "teacher", day: "2027-01-01" },
+    }))
+})
