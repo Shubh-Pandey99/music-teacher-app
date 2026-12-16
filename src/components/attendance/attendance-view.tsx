@@ -11,7 +11,7 @@ import { Check, X, BookOpen } from "lucide-react"
 import { upsertAttendance } from "@/lib/actions/attendance"
 import { useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { dateUtils } from "@/lib/date-utils"
+import { localDay } from "@/lib/session-days"
 import { toast } from "sonner"
 
 type Student = {
@@ -33,12 +33,13 @@ type AttendanceStatus = "PRESENT" | "ABSENT" | "HOLIDAY" | "CANCELLED"
 interface AttendanceViewProps {
     students: Student[]
     attendance: AttendanceRecord[]
-    date: Date
+    date: string
     monthlyCounts?: Record<string, number>
 }
 
-export function AttendanceView({ students, attendance, date, monthlyCounts = {} }: AttendanceViewProps) {
+export function AttendanceView({ students, attendance, date: dateKey, monthlyCounts = {} }: AttendanceViewProps) {
     const router = useRouter()
+    const date = new Date(dateKey + "T12:00:00")
     const [isPending, startTransition] = useTransition()
 
     const isScheduled = (student: Student, date: Date) => {
@@ -49,13 +50,13 @@ export function AttendanceView({ students, attendance, date, monthlyCounts = {} 
     const scheduledStudents = students.filter(s => isScheduled(s, date))
     const otherStudents = students.filter(s => !isScheduled(s, date))
     const getStatus = (studentId: string) => attendance.find(a => a.studentId === studentId)?.status
-    const isFuture = dateUtils.startOfDay(date) > dateUtils.startOfDay(new Date())
+    const isFuture = format(date, "yyyy-MM-dd") > localDay()
     const presentCount = scheduledStudents.filter(s => getStatus(s.id) === "PRESENT").length
 
     const handleMark = (studentId: string, status: AttendanceStatus) => {
         if (isFuture) { toast.error("Cannot mark attendance for future dates"); return }
         startTransition(async () => {
-            const result = await upsertAttendance(studentId, date, status)
+            const result = await upsertAttendance(studentId, new Date(dateKey), status)
             if (result && !result.success) toast.error(result.error || "Failed")
             else toast.success(`Marked ${status.toLowerCase()}`)
         })

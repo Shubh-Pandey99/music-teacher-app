@@ -1,4 +1,3 @@
-
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
@@ -25,14 +24,14 @@ enum PaymentStatus {
 }
 
 model Teacher {
-  id        String    @id @default(cuid())
-  email     String    @unique
+  id        String     @id @default(cuid())
+  email     String     @unique
   password  String
   name      String?
   students  Student[]
   workspace Workspace?
   courses   Course[]
-  createdAt DateTime  @default(now())
+  createdAt DateTime   @default(now())
 }
 
 // The owner's existing ID also scopes the roster during the single-owner phase.
@@ -69,11 +68,11 @@ model Student {
 }
 
 model Schedule {
-  id        String   @id @default(cuid())
+  id        String  @id @default(cuid())
   studentId String
-  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  day       String   // MON, TUE, WED, THU, FRI, SAT, SUN
-  
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  day       String // MON, TUE, WED, THU, FRI, SAT, SUN
+
   @@unique([studentId, day])
 }
 
@@ -87,7 +86,9 @@ model Attendance {
   isExtra   Boolean          @default(false)
   extraFee  Float            @default(0)
 
-  @@unique([studentId, date])
+  sessionKey String @default("daily")
+
+  @@unique([studentId, date, sessionKey])
   @@index([date])
 }
 
@@ -96,7 +97,7 @@ model Payment {
   studentId    String
   student      Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
   amount       Float
-  monthPaidFor DateTime      // First day of the month
+  monthPaidFor DateTime // First day of the month
   date         DateTime      @default(now())
   notes        String?
   status       PaymentStatus @default(PAID)
@@ -121,6 +122,7 @@ model ClassGroup {
   course     Course      @relation(fields: [teacherId, courseId], references: [teacherId, id])
   name       String
   enrolments Enrolment[]
+  lessons    Lesson[]
 
   @@unique([teacherId, id])
   @@unique([teacherId, courseId, name])
@@ -136,4 +138,20 @@ model Enrolment {
 
   @@id([teacherId, groupId, studentId])
   @@index([teacherId, studentId])
+}
+
+model Lesson {
+  id        String     @id @default(cuid())
+  teacherId String
+  groupId   String
+  group     ClassGroup @relation(fields: [teacherId, groupId], references: [teacherId, id])
+  day       String
+  time      String
+  zone      String
+  series    String
+  state     String     @default("Scheduled")
+  history   String[]   @default([])
+  revision  Int        @default(0)
+
+  @@index([teacherId, day])
 }

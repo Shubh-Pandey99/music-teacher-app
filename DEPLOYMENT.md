@@ -35,3 +35,9 @@ Run `npx prisma migrate deploy` and then `npx prisma migrate status`. Create the
    ```
 
 Check login, student creation, attendance and payment entry on a preview with sample data before promoting. Keep the previous deployment available for rollback and plan database recovery separately.
+
+## Session migration
+
+The sessions migration changes attendance uniqueness. Pause attendance writes while switching builds. Verify the baseline and backup on a separate database first. Compare attendance totals by status and student, paid totals and outstanding balances before and after the upgrade. Every pre-existing mark should have the session key `daily`. The new app expects the Lesson table and the new key.
+
+After session writes begin, the previous app cannot distinguish multiple lessons per date. Keep writes paused for recovery. Prefer a forward fix or restore a verified snapshot to a separate database and reconcile later writes before switching traffic. Never collapse distinct marks into one day to recreate the old index.

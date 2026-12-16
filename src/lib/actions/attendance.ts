@@ -1,6 +1,7 @@
 
 "use server"
 
+import { localDay } from "@/lib/session-days"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 
@@ -27,8 +28,8 @@ export async function getAttendanceByDate(date: Date) {
             throw new Error("Invalid date provided")
         }
 
-        const startOfDay = dateUtils.startOfDay(date)
-        const endOfDay = dateUtils.endOfDay(date)
+        const startOfDay = new Date(date.toISOString().slice(0, 10))
+        const endOfDay = new Date(startOfDay.getTime() + 86400000 - 1)
 
         const students = await prisma.student.findMany({
             where: { teacherId: session.user.id, isActive: true },
@@ -38,6 +39,7 @@ export async function getAttendanceByDate(date: Date) {
 
         const attendance = await prisma.attendance.findMany({
             where: {
+                sessionKey: "daily",
                 student: { teacherId: session.user.id, isActive: true },
                 date: {
                     gte: startOfDay,
@@ -85,8 +87,8 @@ export async function upsertAttendance(rawStudentId: string, rawDate: Date, rawS
             return { success: false, error: "Invalid date" }
         }
 
-        const normalizedDate = dateUtils.startOfDay(date)
-        const today = dateUtils.startOfDay(new Date())
+        const normalizedDate = new Date(date.toISOString().slice(0, 10))
+        const today = new Date(localDay())
 
         if (normalizedDate > today) {
             return { success: false, error: "Cannot mark attendance for future dates" }
@@ -105,7 +107,7 @@ export async function upsertAttendance(rawStudentId: string, rawDate: Date, rawS
             return { success: false, error: "Cannot mark attendance for inactive student" }
         }
 
-        if (student.joiningDate && normalizedDate < dateUtils.startOfDay(student.joiningDate)) {
+        if (student.joiningDate && normalizedDate < new Date(student.joiningDate.toISOString().slice(0, 10))) {
             return { success: false, error: "Cannot mark attendance before student joining date" }
         }
 
@@ -113,7 +115,7 @@ export async function upsertAttendance(rawStudentId: string, rawDate: Date, rawS
             where: {
                 studentId,
                 status: "PRESENT",
-                date: { not: normalizedDate }
+                NOT: { date: normalizedDate, sessionKey: "daily" }
             }
         })
 
@@ -131,7 +133,8 @@ export async function upsertAttendance(rawStudentId: string, rawDate: Date, rawS
 
         await prisma.attendance.upsert({
             where: {
-                studentId_date: {
+                studentId_date_sessionKey: {
+                    sessionKey: "daily",
                     studentId,
                     date: normalizedDate,
                 },
