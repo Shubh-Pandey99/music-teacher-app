@@ -1,3 +1,4 @@
+import { capabilities } from "@/lib/session-schema"
 import Link from "next/link"
 import { accept, revoke } from "@/lib/actions/access"
 import { getAuthorizedSession } from "@/lib/action-utils"
@@ -9,6 +10,7 @@ import { minor } from "@/lib/billing"
 
 export default async function Access({ searchParams }: { searchParams: Promise<{ invalid?: string }> }) {
     const { user } = await getAuthorizedSession()
+    if (!(await capabilities()).portals) return <p>This page will be available after the database update.</p>
     const teacherId = user.id
     const [students, issued, shared] = await Promise.all([
         prisma.student.findMany({ where: { teacherId }, select: { id: true, name: true } }),

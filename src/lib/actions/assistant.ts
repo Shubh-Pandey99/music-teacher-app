@@ -2,6 +2,7 @@
 
 import { getAuthorizedSession } from "@/lib/action-utils"
 import { answerFor, lessonSummary, parseQuestion } from "@/lib/assistant"
+import { capabilities } from "@/lib/session-schema"
 import { prisma } from "@/lib/prisma"
 
 type Answer = { text: string; href?: string }
@@ -12,7 +13,9 @@ export async function ask(_: Answer[], form: FormData): Promise<Answer[]> {
     const value = form.get("question")
     const q = typeof value === "string" && value.length <= 150 && parseQuestion(value)
     if (!q) return [{ text: "Try a question below. This tool can only look up records and draft text." }]
+    const { keys, billing } = await capabilities()
     if (q.kind === "schedule") {
+        if (!keys) return [{ text: "Group sessions need the database update. Open the daily roll instead.", href: "/attendance?date=" + q.day }]
         const lessons = await prisma.lesson.findMany({
             where: { teacherId, day: q.day }, orderBy: { time: "asc" },
             select: { time: true, state: true, day: true, zone: true,
@@ -27,8 +30,8 @@ export async function ask(_: Answer[], form: FormData): Promise<Answer[]> {
         select: {
             id: true, name: true, monthlyFee: true, monthlyQuota: true,
             attendance: { select: { date: true, status: true } },
-            payments: { select: { id: true, amount: true, amountPaise: true, refundOf: true, date: true } },
-            agreements: true,
+            payments: { select: { id: true, amount: true, amountPaise: billing, refundOf: billing, date: true } },
+            agreements: billing,
         }, orderBy: { name: "asc" },
     })
     if (q.name && students.length > 1) return students.map(s => ({

@@ -1,3 +1,4 @@
+import { capabilities } from "@/lib/session-schema"
 import { getAuthorizedSession } from "@/lib/action-utils"
 import { changeBilling } from "@/lib/actions/agreements"
 import Link from "next/link"
@@ -17,6 +18,8 @@ const messages: Record<string,string> = {
 
 export async function Balance({ id, result }: { id: string; result?: string }) {
     const { user } = await getAuthorizedSession()
+    const { billing, portals } = await capabilities()
+    if (!billing) return null
     const account = await prisma.student.findFirstOrThrow({
         where: { id, teacherId: user.id },
         include: { attendance: true, payments: { include: { refunds: true }, orderBy: { date: "desc" } },
@@ -54,7 +57,7 @@ export async function Balance({ id, result }: { id: string; result?: string }) {
                 const left = minor(p) + p.refunds.reduce((sum,r) => sum + minor(r), 0)
                 return <div key={p.id} className="space-y-2 border-t py-3">
                     <p>{localDay("Asia/Kolkata", p.date)} · {p.id.slice(-8)} · ₹{minor(p) / 100}{p.refundOf && " against " + p.refundOf.slice(-8)}</p>
-                    <Link className="underline" href={`/students/receipt/${p.id}`}>View receipt</Link>
+                    {portals && <Link className="underline" href={`/students/receipt/${p.id}`}>View receipt</Link>}
                     {left > 0 && <form action={action} className="flex flex-wrap items-end gap-2">
                         <input type="hidden" name="refundOf" value={p.id} />
                         <input type="hidden" name="reference" value={crypto.randomUUID()} />

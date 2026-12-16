@@ -1,3 +1,4 @@
+import { capabilities } from "@/lib/session-schema"
 import Link from "next/link"
 import { ArrowUpRight, Banknote, UserCheck, Users } from "lucide-react"
 import { getWorkspace } from "@/lib/workspace"
@@ -24,7 +25,7 @@ export default async function DashboardPage() {
                 <Link href="/attendance" className="studio-action">Take attendance <ArrowUpRight size={16} /></Link>
             </header>
             <Link href="/dashboard/assistant" className="mr-5 inline-block text-sm underline">Teaching assistant</Link>
-            <Link href="/workspace/access" className="inline-block text-sm underline">Shared classes and invitations</Link>
+            {(await capabilities()).portals && <Link href="/workspace/access" className="inline-block text-sm underline">Shared classes and invitations</Link>}
             <div className="metric-row sm:grid-cols-3">
                 <Metric icon={Users} label="Active students" value={stats.totalStudents} detail="On your roster" />
                 <Metric icon={UserCheck} label="Present marks today" value={stats.presentToday} detail={`${stats.scheduledTodayCount} planned marks today`} />

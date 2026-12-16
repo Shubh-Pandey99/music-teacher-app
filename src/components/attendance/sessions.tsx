@@ -1,3 +1,4 @@
+import { capabilities } from "@/lib/session-schema"
 import Link from "next/link"
 import { getAuthorizedSession } from "@/lib/action-utils"
 import { prisma } from "@/lib/prisma"
@@ -18,9 +19,10 @@ function Slot({ day, time = "09:00" }: { day: string; time?: string }) {
 export async function Sessions({ day }: { day: string }) {
     const { user } = await getAuthorizedSession()
     const teacherId = user.id
+    const { undo } = await capabilities()
     const [groups, lessons, marks] = await Promise.all([
         prisma.classGroup.findMany({ where: { teacherId }, include: { course: true }, orderBy: { name: "asc" } }),
-        prisma.lesson.findMany({ where: { teacherId, day }, orderBy: { time: "asc" }, include: {
+        prisma.lesson.findMany({ omit: { priorRoll: !undo }, where: { teacherId, day }, orderBy: { time: "asc" }, include: {
             group: { include: { enrolments: { where: { student: { isActive: true,
                 joiningDate: { lt: new Date(day + "T23:59:59.999Z") } } },
                 select: { student: { select: { id: true, name: true } } } } } },

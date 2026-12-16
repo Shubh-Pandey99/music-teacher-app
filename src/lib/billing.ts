@@ -17,7 +17,7 @@ export const minor = (p: Pick<Entry, "amount" | "amountPaise">) => p.amountPaise
 
 export function ledger(student: Account, today = localDay()) {
     const legacy = { start: "", kind: "PACKAGE", classes: student.monthlyQuota, paise: Math.round(student.monthlyFee * 100) }
-    const plans = [legacy, ...student.agreements].sort((a,b) => a.start.localeCompare(b.start))
+    const plans = [legacy, ...(student.agreements ?? [])].sort((a,b) => a.start.localeCompare(b.start))
     const marks = student.attendance.filter(a => a.status === "PRESENT").map(a => a.date.toISOString().slice(0,10)).sort()
     const charges: Charge[] = []
     let current = legacy

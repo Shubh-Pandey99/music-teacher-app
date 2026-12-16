@@ -1,3 +1,4 @@
+import { capabilities } from "@/lib/session-schema"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import { localDay } from "@/lib/session-days"
@@ -11,6 +12,7 @@ export const metadata = { robots: { index: false, follow: false } }
 export default async function TeacherPage({ params, searchParams }: {
     params: Promise<{ id: string }>; searchParams: Promise<{ result?: string }>
 }) {
+    if (!(await capabilities()).portals) return <p>This page will be available after the database update.</p>
     const { id } = await params
     const { result } = await searchParams
     const page = await prisma.teachingPage.findFirst({ where: { id, published: true } })

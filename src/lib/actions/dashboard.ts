@@ -2,6 +2,7 @@
 "use server"
 
 import { ledger } from "@/lib/billing"
+import { capabilities, billingRelations } from "@/lib/session-schema"
 import { prisma } from "@/lib/prisma"
 import { localDay } from "@/lib/session-days"
 import { auth } from "@/auth"
@@ -31,11 +32,11 @@ export async function getDashboardStats() {
                     schedules: { some: { day: dayName } }
                 },
             }),
-            prisma.lesson.findMany({ where: { teacherId: session.user.id, day: localDay(), state: "Scheduled" },
+            ((await capabilities()).keys) ? prisma.lesson.findMany({ where: { teacherId: session.user.id, day: localDay(), state: "Scheduled" },
                 select: { group: { select: { _count: { select: { enrolments: { where: {
                     student: { isActive: true, joiningDate: { lt: tomorrow } }
                 } } } } } } },
-            })
+            }) : []
         ])
 
         // 2. Today's Attendance count
@@ -51,8 +52,8 @@ export async function getDashboardStats() {
         const allStudentsWithData = await prisma.student.findMany({
             where: { teacherId: session.user.id, isActive: true },
             include: {
-                agreements: true, payments: true,
-                attendance: { where: { status: "PRESENT" } }
+                ...await billingRelations(),
+                attendance: { where: { status: "PRESENT" }, select: { date: true, status: true } }
             },
             orderBy: { name: "asc" }
         })

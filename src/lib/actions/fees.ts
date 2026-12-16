@@ -3,6 +3,7 @@
 
 import { Prisma } from "@prisma/client"
 import { ledger, minor } from "@/lib/billing"
+import { capabilities, billingRelations, paymentFields } from "@/lib/session-schema"
 import { prisma } from "@/lib/prisma"
 import { auth } from "@/auth"
 import { z } from "zod"
@@ -24,8 +25,8 @@ export async function getFeeStatus(month: number, year: number) {
         const studentsWithData = await prisma.student.findMany({
             where: { teacherId: session.user.id, isActive: true },
             include: {
-                agreements: true, payments: true,
-                attendance: { where: { status: "PRESENT" } }
+                ...await billingRelations(),
+                attendance: { where: { status: "PRESENT" }, select: { date: true, status: true } }
             },
             orderBy: { name: "asc" },
         })
@@ -97,12 +98,15 @@ export async function addPayment(formData: FormData): Promise<ActionResponse> {
             return { success: false, error: "Amount must be greater than 0" }
         }
 
+        const { billing } = await capabilities()
+        if (!billing && bank) return { success: false, error: "Bank references require the billing update." }
         await prisma.payment.create({
+            select: { id: true },
             data: {
                 studentId,
                 amount: Number(amount),
-                amountPaise: Math.round(amount * 100),
-                reference: bank ? session.user.id + ":" + bank : reference.data,
+                amountPaise: billing ? Math.round(amount * 100) : undefined,
+                reference: billing ? (bank ? session.user.id + ":" + bank : reference.data) : undefined,
                 monthPaidFor: paymentDate,
                 notes,
                 status: "PAID",
@@ -131,7 +135,8 @@ export async function getRecentPayments(limit = 10) {
                     teacherId: session.user.id
                 }
             },
-            include: {
+            select: {
+                ...await paymentFields(),
                 student: {
                     select: {
                         name: true
@@ -155,7 +160,7 @@ export async function deletePayment(paymentId: string): Promise<ActionResponse> 
 
         const payment = await prisma.payment.findUnique({
             where: { id: paymentId },
-            include: { student: true }
+            select: { ...await paymentFields(), student: { select: { teacherId: true } } }
         })
 
         if (!payment || payment.student.teacherId !== session.user.id) {
@@ -164,6 +169,7 @@ export async function deletePayment(paymentId: string): Promise<ActionResponse> 
 
         if (payment.refundOf) return { success: false, error: "Refund records must be retained." }
         await prisma.payment.delete({
+            select: { id: true },
             where: { id: paymentId }
         })
 

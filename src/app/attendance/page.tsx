@@ -40,7 +40,7 @@ export default async function AttendancePage({
                 <p className="text-muted-foreground font-medium">Daily roll call & class tracking</p>
             </div>
 
-            <Sessions day={dateStr} />
+            {result.sessions && <Sessions day={dateStr} />}
             <AttendanceView
                 students={students}
                 attendance={attendance}

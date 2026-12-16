@@ -1,3 +1,4 @@
+import { capabilities } from "@/lib/session-schema"
 import { notFound } from "next/navigation"
 import { getAuthorizedSession } from "@/lib/action-utils"
 import { prisma } from "@/lib/prisma"
@@ -7,6 +8,7 @@ import { Print } from "./print"
 
 export default async function Receipt({ params }: { params: Promise<{ id: string }> }) {
     const { user } = await getAuthorizedSession()
+    if (!(await capabilities()).portals) return <p>This page will be available after the database update.</p>
     const { id } = await params
     const p = await prisma.payment.findFirst({ where: { id, student: { OR: [
         { teacherId: user.id },

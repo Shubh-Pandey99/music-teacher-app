@@ -1,3 +1,4 @@
+import { capabilities } from "@/lib/session-schema"
 import Link from "next/link"
 import { getAuthorizedSession } from "@/lib/action-utils"
 import { manageTrial, publish } from "@/lib/actions/trials"
@@ -8,6 +9,7 @@ import { Button } from "@/components/ui/button"
 
 export default async function Trials({ searchParams }: { searchParams: Promise<{ result?: string }> }) {
     const { user } = await getAuthorizedSession()
+    if (!(await capabilities()).portals) return <p>This page will be available after the database update.</p>
     const teacherId = user.id
     const { result } = await searchParams
     const [page, lessons, students] = await Promise.all([
