@@ -1,5 +1,6 @@
 import { reportPeriod } from "@/lib/date-utils"
 
+import Link from "next/link"
 import { Metric } from "@/components/metric"
 import { getFeeStatus, getRecentPayments } from "@/lib/actions/fees"
 import { AddPaymentDialog } from "@/components/fees/add-payment-dialog"
@@ -85,7 +86,7 @@ export default async function FeesPage({
                                         {student.name[0]}
                                     </div>
                                     <div className="min-w-0">
-                                        <p className="font-semibold text-sm truncate">{student.name}</p>
+                                        <Link href={`/students/${student.id}`} className="font-semibold text-sm underline">{student.name} · Balance details</Link>
                                         <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                                             <span className="text-xs text-muted-foreground">₹{Number(student.monthlyFee).toLocaleString()}</span>
                                             {Number(student.remaining) > 0 && (

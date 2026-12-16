@@ -29,11 +29,12 @@ export function AddPaymentDialog({ students, initialMonth }: { initialMonth: str
     const [selectedStudent, setSelectedStudent] = useState("")
     const [amount, setAmount] = useState("")
     const [month, setMonth] = useState(initialMonth)
+    const [reference, setReference] = useState(() => crypto.randomUUID())
     const [notes, setNotes] = useState("")
 
     const selectedInfo = students.find(s => s.id === selectedStudent)
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
         if (Number(amount) <= 0) {
             toast.error("Please enter a valid amount")
@@ -45,6 +46,8 @@ export function AddPaymentDialog({ students, initialMonth }: { initialMonth: str
             formData.append("amount", amount)
             formData.append("monthPaidFor", `${month}-01`)
             formData.append("notes", notes)
+            formData.append("reference", reference)
+            formData.append("bankReference", String(new FormData(e.currentTarget).get("bankReference") ?? ""))
 
             const result = await addPayment(formData)
             if (result.success) {
@@ -54,6 +57,7 @@ export function AddPaymentDialog({ students, initialMonth }: { initialMonth: str
                 setMonth(initialMonth)
                 setAmount("")
                 setNotes("")
+                setReference(crypto.randomUUID())
             } else {
                 toast.error(result.error || "Failed to record payment")
             }
@@ -64,7 +68,7 @@ export function AddPaymentDialog({ students, initialMonth }: { initialMonth: str
         setSelectedStudent(val)
         const s = students.find(s => s.id === val)
         if (s) {
-            setAmount(s.monthlyFee.toString())
+            setAmount((s.remaining || s.monthlyFee).toString())
         }
     }
 
@@ -113,11 +117,14 @@ export function AddPaymentDialog({ students, initialMonth }: { initialMonth: str
                         />
                     </div>
 
+                    <label className="block text-sm">Confirmed bank reference (optional)
+                        <Input name="bankReference" maxLength={64} pattern="[a-zA-Z0-9]{6,64}" />
+                    </label>
                     {/* Amount */}
                     <div className="space-y-1.5">
                         <Label className="text-sm font-semibold text-foreground/80">Amount (₹)</Label>
                         <Input
-                            type="number"
+                            type="number" step="0.01"
                             value={amount}
                             onChange={(e) => setAmount(e.target.value)}
                             required

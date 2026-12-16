@@ -179,7 +179,7 @@ function StudentAttendanceCard({
     const pct = Math.min(100, (completed / limit) * 100)
     const isPresent = status === "PRESENT"
     const isAbsent = status === "ABSENT"
-    const isExtra = isPresent && extra > 0
+    const isExtra = student.monthlyQuota !== 0 && isPresent && extra > 0
     const isWarning = !isExtra && remaining <= 2 && remaining > 0
 
     return (
@@ -202,7 +202,7 @@ function StudentAttendanceCard({
                         </Badge>
                     )}
                 </div>
-                <div className="flex items-center gap-2">
+                {student.monthlyQuota === 0 ? <span className="text-xs">{completed} attended on plan</span> : <div className="flex items-center gap-2">
                     <div className="h-1.5 flex-1 bg-muted rounded-full overflow-hidden max-w-[80px]">
                         <div
                             className="h-full rounded-full transition-all duration-500"
@@ -219,7 +219,7 @@ function StudentAttendanceCard({
                     )}>
                         {completed}/{limit}
                     </span>
-                </div>
+                </div>}
             </div>
 
             {/* Buttons */}

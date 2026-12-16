@@ -1,6 +1,7 @@
 
 "use client"
 
+import { confirmSignOut } from "@/components/attendance/pending-rolls"
 import { signOut } from "next-auth/react"
 import { LogOut } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -50,7 +51,7 @@ export function LogoutButton({ className, hideText = false, children }: LogoutBu
                 <AlertDialogFooter>
                     <AlertDialogCancel className="rounded-xl border-border/40">Cancel</AlertDialogCancel>
                     <AlertDialogAction
-                        onClick={() => signOut({ callbackUrl: "/login" })}
+                        onClick={() => { if (confirmSignOut()) void signOut({ callbackUrl: "/login" }) }}
                         className="bg-red-600 hover:bg-red-700 rounded-xl"
                     >
                         Sign Out

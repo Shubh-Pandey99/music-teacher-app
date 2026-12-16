@@ -7,7 +7,10 @@ vi.mock("@/lib/action-utils", () => ({
     getAuthorizedSession: async () => ({ user: { id: "owner" } }),
 }))
 vi.mock("@/lib/prisma", () => ({
-    prisma: { workspace: { findUnique: vi.fn(), upsert: vi.fn() } },
+    prisma: {
+        $queryRaw: vi.fn(async () => [{ workspace: true }]),
+        workspace: { findUnique: vi.fn(), upsert: vi.fn() },
+    },
 }))
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }))
@@ -47,4 +50,11 @@ describe("workspace ownership and defaults", () => {
         expect(await saveWorkspace("", form)).toBeTruthy()
         expect(prisma.workspace.upsert).not.toHaveBeenCalled()
     })
+})
+
+it("skips unavailable workspace tables during a signed-in reload", async () => {
+    vi.clearAllMocks()
+    vi.mocked(prisma.$queryRaw).mockResolvedValueOnce([{ workspace: false }])
+    expect(await getWorkspace()).toBe(undefined)
+    expect(prisma.workspace.findUnique).not.toHaveBeenCalled()
 })

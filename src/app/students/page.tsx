@@ -26,6 +26,7 @@ export default async function StudentsPage({
                         Students
                     </h1>
                 </div>
+                <Link href="/students/import" className="w-fit text-sm underline">Import students</Link>
                 {courses && (
                     <Link href="/students/groups" className="w-fit text-sm underline underline-offset-4">Manage courses and groups</Link>
                 )}

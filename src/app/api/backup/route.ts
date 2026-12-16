@@ -1,14 +1,14 @@
-import { hasSessions, originalMark } from "@/lib/session-schema"
 import { auth } from "@/auth"
 import { getCourses } from "@/lib/courses"
 import { getWorkspace } from "@/lib/workspace"
+import { capabilities, billingRelations, originalMark } from "@/lib/session-schema"
 import { prisma } from "@/lib/prisma"
 
 export async function GET() {
     const session = await auth()
     if (!session?.user?.id) return new Response("Unauthorized", { status: 401 })
 
-    const sessions = await hasSessions()
+    const { keys, portals, undo } = await capabilities()
     const backupData = await prisma.teacher.findUnique({
         where: { id: session.user.id },
         select: {
@@ -19,8 +19,8 @@ export async function GET() {
             students: {
                 include: {
                     schedules: true,
-                    attendance: sessions ? true : { select: originalMark },
-                    payments: true
+                    attendance: keys ? true : { select: originalMark },
+                    ...await billingRelations()
                 }
             }
         }
@@ -31,8 +31,9 @@ export async function GET() {
     }
 
     const [workspace, courses, lessons] = await Promise.all([getWorkspace(), getCourses(),
-        sessions ? prisma.lesson.findMany({ where: { teacherId: session.user.id } }) : null])
-    const json = JSON.stringify({ ...backupData, workspace, courses, lessons }, null, 2)
+        keys ? prisma.lesson.findMany({ where: { teacherId: session.user.id }, omit: { priorRoll: !undo }, include: { trial: portals } }) : null])
+    const page = portals ? await prisma.teachingPage.findUnique({ where: { teacherId: session.user.id } }) : null
+    const json = JSON.stringify({ ...backupData, workspace, courses, lessons, page }, null, 2)
 
     return new Response(json, {
         headers: {

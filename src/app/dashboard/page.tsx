@@ -1,3 +1,4 @@
+import { capabilities } from "@/lib/session-schema"
 import Link from "next/link"
 import { ArrowUpRight, Banknote, UserCheck, Users } from "lucide-react"
 import { getWorkspace } from "@/lib/workspace"
@@ -23,6 +24,8 @@ export default async function DashboardPage() {
                 </div>
                 <Link href="/attendance" className="studio-action">Take attendance <ArrowUpRight size={16} /></Link>
             </header>
+            <Link href="/dashboard/assistant" className="mr-5 inline-block text-sm underline">Teaching assistant</Link>
+            {(await capabilities()).portals && <Link href="/workspace/access" className="inline-block text-sm underline">Shared classes and invitations</Link>}
             <div className="metric-row sm:grid-cols-3">
                 <Metric icon={Users} label="Active students" value={stats.totalStudents} detail="On your roster" />
                 <Metric icon={UserCheck} label="Present marks today" value={stats.presentToday} detail={`${stats.scheduledTodayCount} planned marks today`} />
@@ -37,6 +40,7 @@ export default async function DashboardPage() {
                     {!stats.studentProgress.length && <p className="border-t py-6 text-sm text-muted-foreground">Add a student to start tracking lessons.</p>}
                     {stats.studentProgress.map(student => {
                         const { id, name, completed, monthlyQuota } = student
+                        if (student.plan !== "PACKAGE") return <Link key={id} className="block border-t py-4 text-sm" href={`/students/${id}`}>{name} · {student.plan.toLowerCase()} · {completed} attended on plan</Link>
                         const left = monthlyQuota - completed
                         return (
                             <Link key={id} href={`/students/${id}`} className="block border-t py-4 hover:text-primary">

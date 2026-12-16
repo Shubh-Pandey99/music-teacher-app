@@ -21,10 +21,11 @@ vi.mock("@/lib/prisma", () => ({
 const date = new Date("2026-01-01")
 beforeEach(() => {
     vi.clearAllMocks()
-    vi.mocked(prisma.student.findUnique).mockResolvedValue({
-        id: "s", teacherId: "owner", name: "Test", joiningDate: date, monthlyQuota: 2,
+    const student = {
+        id: "s", teacherId: "owner", name: "Test", joiningDate: date, monthlyQuota: 2, attendance: [], payments: [], agreements: [],
         monthlyFee: 100, phone: null, parentName: null, isActive: true, createdAt: date, updatedAt: date,
-    })
+    }
+    vi.mocked(prisma.student.findUnique).mockResolvedValue(student)
 })
 
 it("keeps legacy reads and writes off the new column", async () => {
