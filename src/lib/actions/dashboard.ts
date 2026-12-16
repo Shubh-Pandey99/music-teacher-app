@@ -1,6 +1,7 @@
 
 "use server"
 
+import { hasSessions } from "@/lib/session-schema"
 import { prisma } from "@/lib/prisma"
 import { localDay } from "@/lib/session-days"
 import { auth } from "@/auth"
@@ -30,11 +31,11 @@ export async function getDashboardStats() {
                     schedules: { some: { day: dayName } }
                 },
             }),
-            prisma.lesson.findMany({ where: { teacherId: session.user.id, day: localDay(), state: "Scheduled" },
+            (await hasSessions()) ? prisma.lesson.findMany({ where: { teacherId: session.user.id, day: localDay(), state: "Scheduled" },
                 select: { group: { select: { _count: { select: { enrolments: { where: {
                     student: { isActive: true, joiningDate: { lt: tomorrow } }
                 } } } } } } },
-            })
+            }) : []
         ])
 
         // 2. Today's Attendance count
@@ -51,7 +52,7 @@ export async function getDashboardStats() {
             where: { teacherId: session.user.id, isActive: true },
             include: {
                 payments: true,
-                attendance: { where: { status: "PRESENT" } }
+                attendance: { where: { status: "PRESENT" }, select: { id: true } }
             },
             orderBy: { name: "asc" }
         })

@@ -3,6 +3,7 @@
 
 import { localDay } from "@/lib/session-days"
 import { z } from "zod"
+import { hasSessions } from "@/lib/session-schema"
 import { prisma } from "@/lib/prisma"
 
 const attendanceStatusSchema = z.enum(["PRESENT", "ABSENT", "HOLIDAY", "CANCELLED"])
@@ -37,9 +38,11 @@ export async function getAttendanceByDate(date: Date) {
             orderBy: { name: "asc" },
         })
 
+        const sessions = await hasSessions()
         const attendance = await prisma.attendance.findMany({
+            select: { studentId: true, status: true },
             where: {
-                sessionKey: "daily",
+                sessionKey: sessions ? "daily" : undefined,
                 student: { teacherId: session.user.id, isActive: true },
                 date: {
                     gte: startOfDay,
@@ -52,7 +55,7 @@ export async function getAttendanceByDate(date: Date) {
         const studentsData = await prisma.student.findMany({
             where: { teacherId: session.user.id, isActive: true },
             include: {
-                attendance: { where: { status: "PRESENT" } },
+                attendance: { where: { status: "PRESENT" }, select: { id: true } },
                 payments: true
             }
         })
@@ -66,7 +69,7 @@ export async function getAttendanceByDate(date: Date) {
             countsMap[s.id] = Number(progress.displayCount)
         })
 
-        return { success: true, students, attendance, monthlyCounts: countsMap }
+        return { success: true, sessions, students, attendance, monthlyCounts: countsMap }
     } catch (error) {
         console.error("getAttendanceByDate Error:", error)
         return { success: false, error: "Failed to load attendance data", students: [], attendance: [], monthlyCounts: {} }
@@ -111,11 +114,12 @@ export async function upsertAttendance(rawStudentId: string, rawDate: Date, rawS
             return { success: false, error: "Cannot mark attendance before student joining date" }
         }
 
+        const sessions = await hasSessions()
         const totalPresents = await prisma.attendance.count({
             where: {
                 studentId,
                 status: "PRESENT",
-                NOT: { date: normalizedDate, sessionKey: "daily" }
+                NOT: { date: normalizedDate, sessionKey: sessions ? "daily" : undefined }
             }
         })
 
@@ -131,22 +135,25 @@ export async function upsertAttendance(rawStudentId: string, rawDate: Date, rawS
         // exceeds the total paid capacity.
         const isExtra = status === "PRESENT" && (totalPresents + 1 > (paidCycles * quota))
 
-        await prisma.attendance.upsert({
-            where: {
-                studentId_date_sessionKey: {
-                    sessionKey: "daily",
-                    studentId,
-                    date: normalizedDate,
-                },
-            },
-            update: { status, isExtra },
-            create: {
-                studentId,
-                date: normalizedDate,
-                status,
-                isExtra,
-            },
-        })
+        if (sessions) {
+            await prisma.attendance.upsert({
+                where: { studentId_date_sessionKey: { studentId, date: normalizedDate, sessionKey: "daily" } },
+                update: { status, isExtra },
+                create: { studentId, date: normalizedDate, status, isExtra },
+            })
+        } else {
+            // Prisma no longer models the original two-column conflict target.
+            // A concurrent migration drops this index, so a stale write fails safely.
+            const written = await prisma.$executeRaw`
+                INSERT INTO "Attendance" ("id", "studentId", "date", "status", "isExtra")
+                SELECT ${crypto.randomUUID()}, "id", ${normalizedDate}, ${status}::"AttendanceStatus", ${isExtra}
+                FROM "Student"
+                WHERE "id" = ${studentId} AND "teacherId" = ${session.user.id} AND "isActive"
+                ON CONFLICT ("studentId", "date") DO UPDATE
+                SET "status" = EXCLUDED."status", "isExtra" = EXCLUDED."isExtra"
+            `
+            if (written !== 1) return { success: false, error: "Student unavailable" }
+        }
 
         refreshClassViews()
         return { success: true }

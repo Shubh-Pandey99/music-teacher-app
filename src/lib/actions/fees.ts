@@ -23,7 +23,7 @@ export async function getFeeStatus(month: number, year: number) {
             where: { teacherId: session.user.id, isActive: true },
             include: {
                 payments: true,
-                attendance: { where: { status: "PRESENT" } }
+                attendance: { where: { status: "PRESENT" }, select: { id: true } }
             },
             orderBy: { name: "asc" },
         })
