@@ -86,7 +86,7 @@ export default async function FeesPage({
                                         {student.name[0]}
                                     </div>
                                     <div className="min-w-0">
-                                        <Link href={`/students/${student.id}`} className="font-semibold text-sm underline">{student.name} · Balance details</Link>
+                                        <Link href={`/students/${student.id}#billing`} className="font-semibold text-sm underline">{student.name} · Balance details</Link>
                                         <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                                             <span className="text-xs text-muted-foreground">₹{Number(student.monthlyFee).toLocaleString()}</span>
                                             {Number(student.remaining) > 0 && (
