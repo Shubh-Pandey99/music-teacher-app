@@ -12,8 +12,8 @@ export async function getMonthlyReport(month: number, year: number) {
         const session = await auth()
         if (!session?.user?.id) return { reportData: [], summary: { totalCollected: 0, totalPending: 0 } }
 
-        const startOfMonth = new Date(year, month, 1)
-        const endOfMonth = new Date(year, month + 1, 0, 23, 59, 59, 999)
+        const startOfMonth = new Date(Date.UTC(year, month, 1))
+        const nextMonth = new Date(Date.UTC(year, month + 1, 1))
 
         const allStudentsWithData = await prisma.student.findMany({
             where: { teacherId: session.user.id, isActive: true },
@@ -30,7 +30,7 @@ export async function getMonthlyReport(month: number, year: number) {
         const studentReports = allStudentsWithData.map((student) => {
             // 1. Monthly Activity
             const monthAttendance = student.attendance.filter(a =>
-                a.date >= startOfMonth && a.date <= endOfMonth
+                a.date >= startOfMonth && a.date < nextMonth
             )
             const presentCount = monthAttendance.filter(a => a.status === "PRESENT").length
             const absentCount = monthAttendance.filter(a => a.status === "ABSENT").length

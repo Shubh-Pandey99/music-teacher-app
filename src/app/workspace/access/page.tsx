@@ -1,3 +1,4 @@
+import { localDay } from "@/lib/session-days"
 import { capabilities } from "@/lib/session-schema"
 import Link from "next/link"
 import { accept, revoke } from "@/lib/actions/access"
@@ -48,7 +49,7 @@ export default async function Access({ searchParams }: { searchParams: Promise<{
                 {student && <p>{student.name} · {student._count.attendance} attended</p>}
                 {lessons.map((l,i) => <p key={i}>{l.day} {l.time} {l.zone} · {l.group.course.name} · {l.state}</p>)}
                 {student?.payments.map(p => <Link key={p.id} className="block underline" prefetch={false} href={"/students/receipt/" + p.id}>
-                    Receipt · {p.date.toISOString().slice(0,10)} · ₹{minor(p) / 100}
+                    Receipt · {localDay("Asia/Kolkata", p.date)} · ₹{minor(p) / 100}
                 </Link>)}
             </section>
         }))}

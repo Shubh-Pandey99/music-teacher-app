@@ -1,4 +1,6 @@
 
+import { localDay } from "@/lib/session-days"
+
 /**
  * Shared date normalization utilities for both Client and Server components
  */
@@ -34,8 +36,9 @@ export const dateUtils = {
 }
 
 export function reportPeriod(month?: string, year?: string, now = new Date()) {
+    const [indiaYear, indiaMonth] = localDay("Asia/Kolkata", now).split("-").map(Number)
     return {
-        currentMonth: month && /^(?:[0-9]|1[01])$/.test(month) ? Number(month) : now.getMonth(),
-        currentYear: year && /^[1-9][0-9]{3}$/.test(year) ? Number(year) : now.getFullYear(),
+        currentMonth: month && /^(?:[0-9]|1[01])$/.test(month) ? Number(month) : indiaMonth - 1,
+        currentYear: year && /^[1-9][0-9]{3}$/.test(year) ? Number(year) : indiaYear,
     }
 }
