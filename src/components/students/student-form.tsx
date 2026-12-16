@@ -3,6 +3,7 @@
 import React, { useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { localDay } from "@/lib/session-days"
 import { useForm, DefaultValues, Resolver, SubmitHandler } from "react-hook-form"
 import { z } from "zod"
 import { Button } from "@/components/ui/button"
@@ -74,7 +75,7 @@ export function StudentForm({ student, defaults, isEditing = false }: StudentFor
             phone: student.phone || "",
             monthlyFee: student.monthlyFee,
             monthlyQuota: student.monthlyQuota,
-            joiningDate: student.joiningDate ? new Date(student.joiningDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+            joiningDate: student.joiningDate ? new Date(student.joiningDate).toISOString().split('T')[0] : localDay(),
             scheduleDays: student.schedules.map(s => s.day),
         }
         : {
@@ -83,7 +84,7 @@ export function StudentForm({ student, defaults, isEditing = false }: StudentFor
             phone: "",
             monthlyFee: defaults?.defaultFee ?? 0,
             monthlyQuota: defaults?.defaultQuota ?? 12,
-            joiningDate: new Date().toISOString().split('T')[0],
+            joiningDate: localDay(),
             scheduleDays: [],
         }
 

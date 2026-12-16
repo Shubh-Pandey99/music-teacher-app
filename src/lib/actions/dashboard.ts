@@ -13,12 +13,12 @@ export async function getDashboardStats() {
         const session = await auth()
         if (!session?.user?.id) return null
 
-        const today = new Date(localDay())
-        today.setHours(0, 0, 0, 0)
+        const day = localDay()
+        const today = new Date(day)
         const tomorrow = new Date(today)
-        tomorrow.setDate(tomorrow.getDate() + 1)
+        tomorrow.setUTCDate(tomorrow.getUTCDate() + 1)
 
-        const dayName = today.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase().substring(0, 3) // MON, TUE
+        const dayName = today.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' }).toUpperCase().substring(0, 3) // MON, TUE
 
         // 1. Total Students & Today's Scheduled
         const [totalStudents, scheduledTodayCount, lessons] = await Promise.all([
@@ -29,10 +29,11 @@ export async function getDashboardStats() {
                 where: {
                     teacherId: session.user.id,
                     isActive: true,
+                    joiningDate: { lt: tomorrow },
                     schedules: { some: { day: dayName } }
                 },
             }),
-            ((await capabilities()).keys) ? prisma.lesson.findMany({ where: { teacherId: session.user.id, day: localDay(), state: "Scheduled" },
+            ((await capabilities()).keys) ? prisma.lesson.findMany({ where: { teacherId: session.user.id, day, state: "Scheduled" },
                 select: { group: { select: { _count: { select: { enrolments: { where: {
                     student: { isActive: true, joiningDate: { lt: tomorrow } }
                 } } } } } } },
@@ -84,7 +85,7 @@ export async function getDashboardStats() {
 
         // 4. Consecutive Absences (Alert)
         const twoWeeksAgo = new Date(today)
-        twoWeeksAgo.setDate(twoWeeksAgo.getDate() - 14)
+        twoWeeksAgo.setUTCDate(twoWeeksAgo.getUTCDate() - 14)
 
         const recordsForAlerts = await prisma.attendance.findMany({
             where: {

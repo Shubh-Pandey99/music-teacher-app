@@ -19,3 +19,11 @@ describe("Reports and fees", () => {
         expect(csvName("=1+2")).toBe("\"'=1+2\"")
     })
 })
+
+it("uses the Indian calendar at midnight even while UTC is in December", () => {
+    const before = new Date("2026-12-31T18:29:59Z")
+    const after = new Date("2026-12-31T18:30:00Z")
+    expect(reportPeriod(undefined, undefined, before)).toEqual({ currentMonth: 11, currentYear: 2026 })
+    expect(reportPeriod(undefined, undefined, after)).toEqual({ currentMonth: 0, currentYear: 2027 })
+    expect(reportPeriod("10", "2025", after)).toEqual({ currentMonth: 10, currentYear: 2025 })
+})

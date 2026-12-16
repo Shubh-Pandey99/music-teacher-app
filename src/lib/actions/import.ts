@@ -2,6 +2,7 @@
 
 import { z } from "zod"
 import { Prisma } from "@prisma/client"
+import { localDay } from "@/lib/session-days"
 import { review, rowSchema } from "@/lib/import"
 import { getAuthorizedSession, refreshClassViews } from "@/lib/action-utils"
 import { prisma } from "@/lib/prisma"
@@ -14,9 +15,10 @@ export async function importRoster(rows: unknown) {
         await prisma.$transaction(async tx => {
             const existing = await tx.student.findMany({ where: { teacherId: user.id }, select: { name: true, phone: true } })
             if (review(parsed.data, existing).some(Boolean)) throw new Error("Duplicate")
+            const joiningDate = new Date(localDay())
             const roster = parsed.data.map(row => ({ ...row, id: crypto.randomUUID() }))
             await tx.student.createMany({ data: roster.map(r => ({
-                id: r.id, teacherId: user.id, name: r.name, phone: r.phone || null,
+                id: r.id, joiningDate, teacherId: user.id, name: r.name, phone: r.phone || null,
                 monthlyFee: Number(r.fee), monthlyQuota: Number(r.quota),
             })) })
             await tx.schedule.createMany({ data: roster.flatMap(r =>

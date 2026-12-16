@@ -1,6 +1,7 @@
 
 "use server"
 
+import { localDay } from "@/lib/session-days"
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { auth } from "@/auth"
@@ -95,7 +96,7 @@ export async function createStudent(formData: FormData): Promise<ActionResponse>
                 schedules: {
                     create: scheduleDays.map(day => ({ day }))
                 },
-                joiningDate: joiningDate ? new Date(joiningDate) : new Date(),
+                joiningDate: new Date(joiningDate ?? localDay()),
             },
         })
 
