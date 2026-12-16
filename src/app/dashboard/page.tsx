@@ -28,7 +28,7 @@ export default async function DashboardPage() {
             {(await capabilities()).portals && <Link href="/workspace/access" className="inline-block text-sm underline">Shared classes and invitations</Link>}
             <div className="metric-row sm:grid-cols-3">
                 <Metric icon={Users} label="Active students" value={stats.totalStudents} detail="On your roster" />
-                <Metric icon={UserCheck} label="Present marks today" value={stats.presentToday} detail={`${stats.scheduledTodayCount} planned marks today`} />
+                <Metric icon={UserCheck} label="Present marks today" value={stats.presentToday} detail={`${stats.scheduledTodayCount} planned mark${stats.scheduledTodayCount === 1 ? "" : "s"} today`} />
                 <Metric icon={Banknote} label="Pending fees" value={`₹${stats.totalPendingAmount.toLocaleString("en-IN")}`} detail="Across all cycles" />
             </div>
             <div className="grid gap-6 lg:grid-cols-[1.7fr_1fr] items-start">
