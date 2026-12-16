@@ -1,3 +1,4 @@
+import { capabilities } from "@/lib/session-schema"
 import { reportPeriod } from "@/lib/date-utils"
 
 import Link from "next/link"
@@ -17,9 +18,11 @@ export default async function FeesPage({
 
     let studentStatuses: Awaited<ReturnType<typeof getFeeStatus>> = []
     let recentPayments: Awaited<ReturnType<typeof getRecentPayments>> = []
+    let bankReferences = false
     let fetchError = false
 
     try {
+        bankReferences = (await capabilities()).billing
         ;[studentStatuses, recentPayments] = await Promise.all([
             getFeeStatus(currentMonth, currentYear),
             getRecentPayments(15)
@@ -56,6 +59,7 @@ export default async function FeesPage({
                 </div>
                 <AddPaymentDialog
                     key={monthName}
+                    bankReferences={bankReferences}
                     initialMonth={format(new Date(currentYear, currentMonth, 1), "yyyy-MM")}
                     students={studentStatuses.map(({ id, name, monthlyFee, remaining }) => ({ id, name, monthlyFee, remaining }))}
                 />
