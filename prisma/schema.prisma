@@ -24,14 +24,17 @@ enum PaymentStatus {
 }
 
 model Teacher {
-  id        String     @id @default(cuid())
-  email     String     @unique
-  password  String
-  name      String?
-  students  Student[]
-  workspace Workspace?
-  courses   Course[]
-  createdAt DateTime   @default(now())
+  page        TeachingPage?
+  grants      AccessGrant[] @relation("Owner")
+  memberships AccessGrant[] @relation("Member")
+  id          String        @id @default(cuid())
+  email       String        @unique
+  password    String
+  name        String?
+  students    Student[]
+  workspace   Workspace?
+  courses     Course[]
+  createdAt   DateTime      @default(now())
 }
 
 // The owner's existing ID also scopes the roster during the single-owner phase.
@@ -45,23 +48,24 @@ model Workspace {
 }
 
 model Student {
+  grants       AccessGrant[]
   agreements   Agreement[]
-  id           String       @id @default(cuid())
+  id           String        @id @default(cuid())
   teacherId    String
-  teacher      Teacher      @relation(fields: [teacherId], references: [id])
+  teacher      Teacher       @relation(fields: [teacherId], references: [id])
   name         String
   parentName   String?
   phone        String?
   monthlyFee   Float
-  joiningDate  DateTime     @default(now())
+  joiningDate  DateTime      @default(now())
   schedules    Schedule[]
-  isActive     Boolean      @default(true)
-  monthlyQuota Int          @default(12)
+  isActive     Boolean       @default(true)
+  monthlyQuota Int           @default(12)
   attendance   Attendance[]
   payments     Payment[]
   enrolments   Enrolment[]
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
 
   @@unique([teacherId, id])
   @@index([teacherId])
@@ -147,6 +151,7 @@ model Enrolment {
 }
 
 model Lesson {
+  trial     Trial?
   priorRoll Json?
   id        String     @id @default(cuid())
   teacherId String
@@ -173,4 +178,38 @@ model Agreement {
   classes   Int
 
   @@unique([studentId, start])
+}
+
+model TeachingPage {
+  id        String  @id @default(cuid())
+  teacherId String  @unique
+  teacher   Teacher @relation(fields: [teacherId], references: [id])
+  label     String
+  subjects  String
+  published Boolean @default(false)
+}
+
+model Trial {
+  id        String  @id @default(cuid())
+  lessonId  String  @unique
+  lesson    Lesson  @relation(fields: [lessonId], references: [id])
+  learner   String?
+  contact   String?
+  converted Boolean @default(false)
+}
+
+model AccessGrant {
+  id        String   @id @default(cuid())
+  teacherId String
+  owner     Teacher  @relation("Owner", fields: [teacherId], references: [id])
+  accountId String?
+  account   Teacher? @relation("Member", fields: [accountId], references: [id])
+  studentId String?
+  student   Student? @relation(fields: [teacherId, studentId], references: [teacherId, id], onDelete: Cascade)
+  role      String
+  digest    String?  @unique
+  expires   DateTime
+
+  @@index([teacherId])
+  @@index([accountId])
 }

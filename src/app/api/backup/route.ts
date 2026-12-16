@@ -31,8 +31,9 @@ export async function GET() {
     }
 
     const [workspace, courses, lessons] = await Promise.all([getWorkspace(), getCourses(),
-        prisma.lesson.findMany({ where: { teacherId: session.user.id } })])
-    const json = JSON.stringify({ ...backupData, workspace, courses, lessons }, null, 2)
+        prisma.lesson.findMany({ where: { teacherId: session.user.id }, include: { trial: true } })])
+    const page = await prisma.teachingPage.findUnique({ where: { teacherId: session.user.id } })
+    const json = JSON.stringify({ ...backupData, workspace, courses, lessons, page }, null, 2)
 
     return new Response(json, {
         headers: {
