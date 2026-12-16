@@ -1,3 +1,4 @@
+import { capabilities } from "@/lib/session-schema"
 import { Prisma } from "@prisma/client"
 import { z } from "zod"
 import { prisma } from "./prisma"
@@ -25,8 +26,10 @@ export async function changeLesson(teacherId: string, form: FormData) {
             return ""
         }
         const { id, revision, operation } = edit.parse(values)
+        const features = await capabilities()
+        if (!features.undo && operation === "Undo save") return "Undo requires the database update."
         await prisma.$transaction(async tx => {
-            const lesson = await tx.lesson.findFirst({ where: { id, teacherId, revision } })
+            const lesson = await tx.lesson.findFirst({ omit: { priorRoll: !features.undo }, where: { id, teacherId, revision } })
             if (!lesson) throw new Notice("This session changed. Refresh before trying again.")
             const where = { sessionKey: id, student: { teacherId } }
             const previous = await tx.attendance.findMany({ where })
@@ -61,18 +64,18 @@ export async function changeLesson(teacherId: string, form: FormData) {
                     })
                 }
                 const count = await tx.attendance.count({ where: { ...where, status: "PRESENT" } })
-                await tx.lesson.update({ where: { id, teacherId, revision }, data: { priorRoll, ...log(operation + " · " + count + " present") } })
+                await tx.lesson.update({ select: { id: true }, where: { id, teacherId, revision }, data: { priorRoll: features.undo ? priorRoll : undefined, ...log(operation + " · " + count + " present") } })
                 return
             }
-            if (await tx.trial.findFirst({ where: { lessonId: id, converted: false } }))
+            if (features.portals && await tx.trial.findFirst({ where: { lessonId: id, converted: false } }))
                 throw new Notice("Withdraw the trial offer in Workspace before changing this lesson.")
             if (previous.length) throw new Notice("Clear saved marks before changing a lesson.")
             if (operation === "Make up" && active) throw new Notice("Cancel the original lesson first.")
             const moving = operation === "Move" || operation === "Make up"
             const state = moving ? "Scheduled" : operation === "Holiday" ? "Holiday" : "Cancelled"
             const slot = moving ? { day: day.parse(values.day), time: clock.parse(values.time) } : {}
-            await tx.lesson.update({ where: { id, teacherId, revision }, data: {
-                ...slot, state, priorRoll: Prisma.DbNull, ...log(operation + " · " + lesson.day + " " + lesson.time),
+            await tx.lesson.update({ select: { id: true }, where: { id, teacherId, revision }, data: {
+                ...slot, state, priorRoll: features.undo ? Prisma.DbNull : undefined, ...log(operation + " · " + lesson.day + " " + lesson.time),
             } })
         }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
         return ""

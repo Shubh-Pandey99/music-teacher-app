@@ -4,6 +4,7 @@
 import { localDay } from "@/lib/session-days"
 import { z } from "zod"
 import { ledger } from "@/lib/billing"
+import { capabilities, billingRelations } from "@/lib/session-schema"
 import { prisma } from "@/lib/prisma"
 
 const attendanceStatusSchema = z.enum(["PRESENT", "ABSENT", "HOLIDAY", "CANCELLED"])
@@ -38,9 +39,11 @@ export async function getAttendanceByDate(date: Date) {
             orderBy: { name: "asc" },
         })
 
+        const sessions = (await capabilities()).keys
         const attendance = await prisma.attendance.findMany({
+            select: { studentId: true, status: true },
             where: {
-                sessionKey: "daily",
+                sessionKey: sessions ? "daily" : undefined,
                 student: { teacherId: session.user.id, isActive: true },
                 date: {
                     gte: startOfDay,
@@ -53,8 +56,8 @@ export async function getAttendanceByDate(date: Date) {
         const studentsData = await prisma.student.findMany({
             where: { teacherId: session.user.id, isActive: true },
             include: {
-                attendance: { where: { status: "PRESENT" } },
-                agreements: true, payments: true
+                attendance: { where: { status: "PRESENT" }, select: { date: true, status: true } },
+                ...await billingRelations()
             }
         })
 
@@ -66,7 +69,7 @@ export async function getAttendanceByDate(date: Date) {
             countsMap[s.id] = Number(progress.displayCount)
         })
 
-        return { success: true, students: students.map(s => ({ ...s, monthlyQuota: limits.get(s.id) ?? s.monthlyQuota })), attendance, monthlyCounts: countsMap }
+        return { success: true, sessions, students: students.map(s => ({ ...s, monthlyQuota: limits.get(s.id) ?? s.monthlyQuota })), attendance, monthlyCounts: countsMap }
     } catch (error) {
         console.error("getAttendanceByDate Error:", error)
         return { success: false, error: "Failed to load attendance data", students: [], attendance: [], monthlyCounts: {} }
@@ -94,10 +97,11 @@ export async function upsertAttendance(rawStudentId: string, rawDate: Date, rawS
             return { success: false, error: "Cannot mark attendance for future dates" }
         }
 
+        const sessions = (await capabilities()).keys
         const student = await prisma.student.findUnique({
             where: { id: studentId },
-            select: { id: true, teacherId: true, monthlyQuota: true, joiningDate: true, isActive: true, monthlyFee: true, agreements: true, payments: true,
-                attendance: { where: { status: "PRESENT", NOT: { date: normalizedDate, sessionKey: "daily" } } } }
+            select: { id: true, teacherId: true, monthlyQuota: true, joiningDate: true, isActive: true, monthlyFee: true, ...await billingRelations(),
+                attendance: { select: { date: true, status: true }, where: { status: "PRESENT", NOT: { date: normalizedDate, sessionKey: sessions ? "daily" : undefined } } } }
         })
 
         if (!student || student.teacherId !== session.user.id) {
@@ -116,22 +120,25 @@ export async function upsertAttendance(rawStudentId: string, rawDate: Date, rawS
             ...student, attendance: [...student.attendance, { date: normalizedDate, status }],
         }).due > 0
 
-        await prisma.attendance.upsert({
-            where: {
-                studentId_date_sessionKey: {
-                    sessionKey: "daily",
-                    studentId,
-                    date: normalizedDate,
-                },
-            },
-            update: { status, isExtra },
-            create: {
-                studentId,
-                date: normalizedDate,
-                status,
-                isExtra,
-            },
-        })
+        if (sessions) {
+            await prisma.attendance.upsert({
+                where: { studentId_date_sessionKey: { studentId, date: normalizedDate, sessionKey: "daily" } },
+                update: { status, isExtra },
+                create: { studentId, date: normalizedDate, status, isExtra },
+            })
+        } else {
+            // Prisma no longer models the original two-column conflict target.
+            // A concurrent migration drops this index, so a stale write fails safely.
+            const written = await prisma.$executeRaw`
+                INSERT INTO "Attendance" ("id", "studentId", "date", "status", "isExtra")
+                SELECT ${crypto.randomUUID()}, "id", ${normalizedDate}, ${status}::"AttendanceStatus", ${isExtra}
+                FROM "Student"
+                WHERE "id" = ${studentId} AND "teacherId" = ${session.user.id} AND "isActive"
+                ON CONFLICT ("studentId", "date") DO UPDATE
+                SET "status" = EXCLUDED."status", "isExtra" = EXCLUDED."isExtra"
+            `
+            if (written !== 1) return { success: false, error: "Student unavailable" }
+        }
 
         refreshClassViews()
         return { success: true }
