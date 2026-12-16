@@ -1,6 +1,7 @@
 
 "use server"
 
+import { createHash } from "node:crypto"
 import { Prisma } from "@prisma/client"
 import { ledger, minor } from "@/lib/billing"
 import { capabilities, billingRelations, paymentFields } from "@/lib/session-schema"
@@ -103,6 +104,8 @@ export async function addPayment(formData: FormData): Promise<ActionResponse> {
         await prisma.payment.create({
             select: { id: true },
             data: {
+                // The primary key is unique even before the reference column exists.
+                id: "pay_" + createHash("sha256").update(session.user.id + ":" + reference.data).digest("hex"),
                 studentId,
                 amount: Number(amount),
                 amountPaise: billing ? Math.round(amount * 100) : undefined,

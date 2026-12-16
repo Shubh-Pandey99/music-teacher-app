@@ -22,7 +22,7 @@ import { addPayment } from "@/lib/actions/fees"
 import { toast } from "sonner"
 import { Plus, Loader2 } from "lucide-react"
 
-export function AddPaymentDialog({ students, initialMonth }: { initialMonth: string; students: { id: string; name: string; monthlyFee: number; remaining: number }[] }) {
+export function AddPaymentDialog({ students, initialMonth, bankReferences }: { bankReferences: boolean; initialMonth: string; students: { id: string; name: string; monthlyFee: number; remaining: number }[] }) {
     const [open, setOpen] = useState(false)
     const [isPending, startTransition] = useTransition()
 
@@ -49,7 +49,13 @@ export function AddPaymentDialog({ students, initialMonth }: { initialMonth: str
             formData.append("reference", reference)
             formData.append("bankReference", String(new FormData(e.currentTarget).get("bankReference") ?? ""))
 
-            const result = await addPayment(formData)
+            let result
+            try {
+                result = await addPayment(formData)
+            } catch {
+                toast.error("Could not confirm payment. Check payment history before retrying.")
+                return
+            }
             if (result.success) {
                 toast.success("Payment recorded")
                 setOpen(false)
@@ -117,9 +123,9 @@ export function AddPaymentDialog({ students, initialMonth }: { initialMonth: str
                         />
                     </div>
 
-                    <label className="block text-sm">Confirmed bank reference (optional)
+                    {bankReferences && <label className="block text-sm">Confirmed bank reference (optional)
                         <Input name="bankReference" maxLength={64} pattern="[a-zA-Z0-9]{6,64}" />
-                    </label>
+                    </label>}
                     {/* Amount */}
                     <div className="space-y-1.5">
                         <Label className="text-sm font-semibold text-foreground/80">Amount (₹)</Label>
