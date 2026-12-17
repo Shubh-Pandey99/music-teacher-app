@@ -25,3 +25,21 @@ export function rateLimit(key: string, limit: number, windowMs: number) {
     tracker.count++
     return true
 }
+
+// Reserve a slot before checking credentials so concurrent requests count too.
+export async function limitLogin<T>(key: string, verify: () => Promise<T | null>) {
+    if (!rateLimit(key, 5, 15 * 60 * 1000)) {
+        throw new Error("Too many login attempts. Please try again in 15 minutes.")
+    }
+
+    const window = trackers.get(key)!
+    let rejected = false
+    try {
+        const user = await verify()
+        rejected = user === null
+        return user
+    } finally {
+        // Release only this request's slot, even if a new window has started.
+        if (!rejected) window.count--
+    }
+}
