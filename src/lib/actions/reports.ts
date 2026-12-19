@@ -16,7 +16,7 @@ export async function getMonthlyReport(month: number, year: number) {
         const nextMonth = new Date(Date.UTC(year, month + 1, 1))
 
         const allStudentsWithData = await prisma.student.findMany({
-            where: { teacherId: session.user.id, isActive: true },
+            where: { teacherId: session.user.id },
             include: {
                 attendance: { select: { date: true, status: true } },
                 ...await billingRelations()
@@ -48,7 +48,7 @@ export async function getMonthlyReport(month: number, year: number) {
 
             return {
                 id: student.id,
-                name: student.name,
+                name: student.isActive ? student.name : student.name + " (archived)",
                 present: Number(presentCount),
                 absent: Number(absentCount),
                 plan: active.kind, quota: active.kind === "PACKAGE" ? active.classes : 0,

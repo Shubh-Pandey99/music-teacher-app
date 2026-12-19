@@ -165,21 +165,16 @@ export async function updateStudent(id: string, formData: FormData): Promise<Act
     }
 }
 
-export async function deleteStudent(id: string): Promise<ActionResponse> {
-    try {
-        const session = await getAuthorizedSession()
-
-        const existing = await prisma.student.findUnique({ where: { id } })
-        if (!existing || existing.teacherId !== session.user.id) {
-            return { success: false, error: "Unauthorized" }
-        }
-
-        await prisma.student.delete({ where: { id } })
-        revalidatePath("/students")
-        refreshClassViews()
-        return { success: true }
-    } catch (error) {
-        console.error("deleteStudent Error:", error)
-        return { success: false, error: "Failed to delete student" }
-    }
+export async function setStudentActive(id: string, active: boolean): Promise<ActionResponse> {
+    const { user } = await getAuthorizedSession()
+    if (!id || typeof active !== "boolean") return { success: false, error: "Invalid selection" }
+    const updated = await prisma.student.updateMany({
+        where: { id, teacherId: user.id },
+        data: { isActive: active },
+    })
+    if (!updated.count) return { success: false, error: "Student unavailable" }
+    revalidatePath("/students")
+    revalidatePath("/students/" + id)
+    refreshClassViews()
+    return { success: true }
 }

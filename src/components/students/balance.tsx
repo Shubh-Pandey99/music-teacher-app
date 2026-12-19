@@ -44,7 +44,7 @@ export async function Balance({ id, result }: { id: string; result?: string }) {
                 {c.allocations.map(a => <p key={a.payment} className="text-muted-foreground">₹{a.paise / 100} from receipt {a.payment.slice(-8)}</p>)}
             </div>)}
         </details>
-        {billing && <details><summary className="cursor-pointer">Add a dated plan</summary>
+        {billing && account.isActive && <details><summary className="cursor-pointer">Add a dated plan</summary>
             <p className="my-3">A new plan starts a fresh cycle. Monthly charges apply once per month with attendance. Session charges apply per present mark. A package starts with its first attended class. Saved dates are final.</p>
             <form action={action} className="grid gap-3 sm:grid-cols-2">
                 <label>Effective date<Input required name="start" type="date" min={localDay()} /></label>

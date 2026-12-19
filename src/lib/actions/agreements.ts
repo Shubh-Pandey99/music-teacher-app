@@ -20,7 +20,7 @@ export async function changeBilling(studentId: string, form: FormData) {
     try {
         message = await prisma.$transaction(async tx => {
             const student = await tx.student.findFirstOrThrow({
-                where: { id: studentId, teacherId: user.id, isActive: true },
+                where: { id: studentId, teacherId: user.id },
             })
             const values = Object.fromEntries(form)
             if (values.refundOf) {
@@ -36,6 +36,7 @@ export async function changeBilling(studentId: string, form: FormData) {
                     monthPaidFor: new Date(localDay().slice(0,7) + "-01"), notes: "Refund recorded", status: "PAID",
                 } })
             } else {
+                if (!student.isActive) return "invalid"
                 const { start, kind, amount, classes } = plan.parse(values)
                 if (start < localDay() || start < student.joiningDate.toISOString().slice(0,10) ||
                     await tx.attendance.count({ where: { studentId, status: "PRESENT", date: { gte: new Date(start) } } }))

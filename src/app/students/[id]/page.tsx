@@ -7,7 +7,7 @@ import { notFound } from "next/navigation"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Edit, ArrowLeft } from "lucide-react"
-import { DeleteStudentButton } from "@/components/students/delete-button"
+import { StudentStatusButton } from "@/components/students/delete-button"
 
 export default async function StudentProfilePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ billing?: string }> }) {
     const { id } = await params
@@ -29,7 +29,7 @@ export default async function StudentProfilePage({ params, searchParams }: { par
                 </Button>
                 <h1 className="text-2xl font-bold tracking-tight">{student.name}</h1>
                 <Badge variant={student.isActive ? "default" : "secondary"} className="ml-2">
-                    {student.isActive ? "Active" : "Inactive"}
+                    {student.isActive ? "Active" : "Archived"}
                 </Badge>
             </div>
 
@@ -74,7 +74,7 @@ export default async function StudentProfilePage({ params, searchParams }: { par
                     </Link>
                 </Button>
 
-                <DeleteStudentButton id={student.id} />
+                <StudentStatusButton active={student.isActive} id={student.id} />
             </div>
         </div>
     )
