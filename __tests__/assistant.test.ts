@@ -72,3 +72,16 @@ it("distinguishes credit, settled and due balances without reversing the sign", 
     expect(answerFor(learner(150), "dues")).toBe("")
     expect(answerFor(learner(150), "reminder")).toContain("No reminder needed")
 })
+
+it("understands conversational questions without losing names or accepting invalid dates", () => {
+    const today = "2026-12-31"
+    for (const prompt of ["What’s my schedule tomorrow?", " What classes do I  have tomorrow ? ", "Tomorrow's lessons"]) {
+        expect(parseQuestion(prompt, today)).toEqual({ kind: "schedule", day: "2027-01-01" })
+    }
+    expect(parseQuestion("How much does Anya Rao owe?")).toEqual({ kind: "balance", name: "Anya Rao" })
+    expect(parseQuestion("Please draft a fee reminder for Jo Lee")).toEqual({ kind: "reminder", name: "Jo Lee" })
+    expect(parseQuestion("Show me progress for Sam")).toEqual({ kind: "progress", name: "Sam" })
+    expect(parseQuestion("Who still owes fees?")?.kind).toBe("dues")
+    expect(parseQuestion("What's my schedule on 2026-02-29?")).toBeNull()
+    expect(parseQuestion("Please send a reminder for Sam")).toBeNull()
+})
