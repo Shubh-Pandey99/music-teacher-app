@@ -26,6 +26,22 @@ export default async function DashboardPage() {
             </header>
             <Link href="/dashboard/assistant" className="mr-5 inline-block text-sm underline">Teaching assistant</Link>
             {(await capabilities()).portals && <Link href="/workspace/access" className="inline-block text-sm underline">Shared classes and invitations</Link>}
+            {stats.totalStudents === 0 && (
+                <section aria-labelledby="roster-start" className="glass space-y-4 rounded-xl p-5">
+                    <div className="space-y-1">
+                        <h2 id="roster-start" className="text-lg font-semibold">Build your active roster</h2>
+                        <p className="text-sm text-muted-foreground">
+                            Add a learner with their teaching days and fee, or import up to 200 students from a spreadsheet.
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <Link href="/students/new" className="studio-action">Add a learner</Link>
+                        <Link href="/students/import" className="rounded-lg border px-4 py-3 text-sm font-medium hover:bg-muted">
+                            Import CSV or Excel
+                        </Link>
+                    </div>
+                </section>
+            )}
             <div className="metric-row sm:grid-cols-3">
                 <Metric icon={Users} label="Active students" value={stats.totalStudents} detail="On your roster" />
                 <Metric icon={UserCheck} label="Present marks today" value={stats.presentToday} detail={`${stats.scheduledTodayCount} planned mark${stats.scheduledTodayCount === 1 ? "" : "s"} today`} />
