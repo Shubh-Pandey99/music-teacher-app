@@ -5,6 +5,13 @@ import { type Row, review } from "@/lib/import"
 import { importRoster } from "@/lib/actions/import"
 import { Button } from "@/components/ui/button"
 
+const sampleCsv = `name,phone,fee,quota,days
+Sample One,,800,8,MON WED
+Sample Two,,600,4,FRI
+Sample Three,,800,8,MON WED
+Sample Four,,600,4,FRI
+`
+
 export function RosterImport({ existing }: { existing: { name: string; phone: string | null }[] }) {
     const [rows, setRows] = useState<Row[]>([])
     const [error, setError] = useState("")
@@ -29,7 +36,18 @@ export function RosterImport({ existing }: { existing: { name: string; phone: st
         } finally { setBusy(false) }
     }
     return <section className="glass space-y-4 rounded-xl p-4">
-        <input type="file" disabled={busy} aria-label="Roster file" accept=".csv,.xlsx" className="max-w-full" onChange={e => preview(e.target.files?.[0])} />
+        <div className="space-y-1 text-sm">
+            <a className="font-medium underline underline-offset-4" download="teacherpro-sample.csv"
+                href={`data:text/csv;charset=utf-8,${encodeURIComponent(sampleCsv)}`}>
+                Download sample CSV
+            </a>
+            <p>Preview four fictional students. Replace the sample rows with your own before importing into a live roster.</p>
+        </div>
+        <input type="file" disabled={busy} aria-label="Roster file" accept=".csv,.xlsx" className="max-w-full" onChange={e => {
+            const file = e.currentTarget.files?.[0]
+            e.currentTarget.value = ""
+            void preview(file)
+        }} />
         {rows.map((r,i) => <p key={i} className="break-words border-t pt-2 text-sm">
             {i + 2} · {r.name} · {r.phone} · ₹{r.fee} / {r.quota} · {r.days}
             {issues[i] && <strong className="block text-destructive">{issues[i]}</strong>}
