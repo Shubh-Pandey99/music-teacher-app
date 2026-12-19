@@ -5,7 +5,14 @@ type Learner = Parameters<typeof ledger>[0] & { name: string; id: string }
 type Lesson = { day: string; time: string; zone: string; state: string; group: { name: string; course: { name: string } } }
 
 export function parseQuestion(input: string, today = localDay()) {
-    const question = input.trim().replace(/[?.!]+$/, "")
+    const question = input.trim().replace(/[?.!]+$/, "").trim().replace(/\s+/g, " ")
+        .replace(/^please /i, "")
+        .replace(/^(?:what is|what['’]s|show me) (?:my |the )?/i, "")
+        .replace(/^what (classes|lessons) do i have\b/i, "$1")
+        .replace(/^(today|tomorrow)['’]s (classes|lessons|schedule)$/i, "$2 $1")
+        .replace(/^how much does (.+) owe$/i, "balance for $1")
+        .replace(/^(?:draft (?:a )?)?(?:fee|payment) reminder for /i, "reminder for ")
+        .replace(/^who (?:still )?owes (?:me|money|fees)\b$/i, "dues")
     const schedule = /^(?:(?:show|what are) (?:my )?)?(?:classes|schedule|lessons)(?: (?:for |on )?(today|tomorrow|\d{4}-\d{2}-\d{2}))?$/i.exec(question)
     if (schedule) {
         const when = schedule[1]?.toLowerCase() || "today"
