@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest"
-import { parseQuestion } from "@/lib/assistant"
+import { answerFor, parseQuestion } from "@/lib/assistant"
 import { ask } from "@/lib/actions/assistant"
 import { capabilities } from "@/lib/session-schema"
 import { prisma } from "@/lib/prisma"
@@ -58,4 +58,17 @@ it("limits absence follow-up to the teacher's last two marked classes per active
             }),
         }),
     }))
+})
+
+it("distinguishes credit, settled and due balances without reversing the sign", () => {
+    const learner = (amount: number) => ({
+        id: "a", name: "Sam", monthlyFee: 100, monthlyQuota: 2, agreements: [],
+        attendance: [{ date: new Date("2026-01-01"), status: "PRESENT" }],
+        payments: [{ id: "p", date: new Date("2026-01-02"), amount, amountPaise: null, refundOf: null }],
+    })
+    expect(answerFor(learner(150), "balance")).toBe("Sam · ₹50.00 credit · ₹100.00 charged · ₹150.00 paid")
+    expect(answerFor(learner(100), "balance")).toContain("Settled")
+    expect(answerFor(learner(70), "balance")).toContain("₹30.00 due")
+    expect(answerFor(learner(150), "dues")).toBe("")
+    expect(answerFor(learner(150), "reminder")).toContain("No reminder needed")
 })
