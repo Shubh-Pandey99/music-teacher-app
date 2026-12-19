@@ -31,6 +31,6 @@ export function answerFor(s: Learner, kind: "dues" | "progress" | "reminder" | "
     if (kind === "reminder") return due ? "Hello, the outstanding balance for " + s.name + " is ₹" + due.toFixed(2) +
         ". Please share the payment reference if already paid. Thank you." : "No reminder needed for " + s.name + "."
     if (kind === "dues" && !due) return ""
-    return s.name + " · ₹" + total.toFixed(2) + " charged − ₹" + paid.toFixed(2) + " paid = ₹" +
-        (credit || due).toFixed(2) + (credit ? " credit" : " due")
+    const balance = credit ? "₹" + credit.toFixed(2) + " credit" : due ? "₹" + due.toFixed(2) + " due" : "Settled"
+    return s.name + " · " + balance + " · ₹" + total.toFixed(2) + " charged · ₹" + paid.toFixed(2) + " paid"
 }
