@@ -1,6 +1,6 @@
 # TeacherPro
 
-[Open TeacherPro](https://dynamic-filament.vercel.app/) · [Deployment guide](DEPLOYMENT.md)
+[Open TeacherPro](https://teacher-proffesional.vercel.app/) · [Deployment guide](DEPLOYMENT.md)
 
 TeacherPro helps teachers, tutors and coaches manage students, weekly schedules, attendance and fees in Indian rupees.
 
@@ -11,7 +11,7 @@ Features appear as the corresponding database migrations are applied. Older inst
 1. From the dashboard, set up the workspace name and student defaults. Add students individually or preview up to 200 CSV or Excel rows at a time. In **Students**, create courses and groups and enrol a student in one or more groups.
 2. In **Attendance**, schedule weekly group lessons and save each roll separately. Keep the daily roll for separate private lessons. Each present mark counts toward fees. Use **Undo save** to restore the previous group roll before the roster changes.
 3. In **Fees**, record confirmed payments. Use a bank reference to catch duplicate entries. Open a student’s balance to review allocations, record a refund already made, print a receipt or preview a reminder. Opening WhatsApp or UPI never records a payment.
-4. In **Reports**, review attendance and collections and download CSV. Signed-in teachers can download their own [JSON backup](https://dynamic-filament.vercel.app/api/backup). Store it privately because it includes learner and booking details.
+4. In **Reports**, review attendance and collections and download CSV. Signed-in teachers can download their own [JSON backup](https://teacher-proffesional.vercel.app/api/backup). Store it privately because it includes learner and booking details.
 5. In **Workspace**, publish a profile and offer individual trial times if desired. Share one-use invitation codes privately. Staff see the group schedule. A student or guardian sees the linked learner’s sessions, progress and receipts.
 6. The dashboard’s **Teaching assistant** answers a fixed set of questions about scheduled groups, progress and dues. Review drafts against their source records. No data goes to a language model and the assistant cannot edit or send anything.
 
