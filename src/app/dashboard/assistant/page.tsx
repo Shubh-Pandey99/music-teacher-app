@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useActionState, useRef, useState } from "react"
+import { useActionState, useEffect, useRef, useState } from "react"
 import { ArrowUpRight, CalendarDays, Wallet, UserRoundCheck, ChevronLeft } from "lucide-react"
 import { ask } from "@/lib/actions/assistant"
 import { Input } from "@/components/ui/input"
@@ -18,6 +18,16 @@ export default function Assistant() {
     const input = useRef<HTMLInputElement>(null)
     const [question, setQuestion] = useState("")
     const [submitted, setSubmitted] = useState("")
+    const results = useRef<HTMLElement>(null)
+    useEffect(() => {
+        if (pending || !submitted || !answers.length || !results.current) return
+        // Leave room for the fixed mobile navigation and keep the first answer visible.
+        const top = results.current.getBoundingClientRect().top
+        if (top < 0 || top + 240 > window.innerHeight) {
+            results.current.scrollIntoView({ block: "start" })
+        }
+    }, [answers, pending, submitted])
+
     function startQuestion(value: string) {
         setQuestion(value)
         setSubmitted("")
@@ -66,7 +76,7 @@ export default function Assistant() {
                     className="min-h-11 text-sm font-medium text-primary underline underline-offset-4">Clear question and results</button>}
             </div>
         </form>
-        <section aria-live="polite" aria-busy={pending} className="space-y-3">
+        <section ref={results} aria-live="polite" aria-busy={pending} className="scroll-mt-20 space-y-3">
             {!pending && submitted && <h2 className="break-words text-lg font-semibold">{submitted}</h2>}
             {!pending && submitted && answers.map((a,i) => <article key={i} className="space-y-2 break-words rounded-xl border bg-card p-4">
                 <p>{a.text}</p>{a.href && <Link href={a.href} className="inline-flex items-center gap-1 text-sm font-medium text-primary underline underline-offset-4">
