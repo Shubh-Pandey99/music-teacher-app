@@ -7,7 +7,7 @@ import { getFeeStatus, getRecentPayments } from "@/lib/actions/fees"
 import { AddPaymentDialog } from "@/components/fees/add-payment-dialog"
 import { PaymentHistory } from "@/components/fees/payment-history"
 import { format } from "date-fns"
-import { TrendingUp, TrendingDown } from "lucide-react"
+import { TrendingUp, TrendingDown, ChevronLeft, ChevronRight } from "lucide-react"
 
 export default async function FeesPage({
     searchParams,
@@ -42,6 +42,20 @@ export default async function FeesPage({
         )
     }
 
+    function monthLink(offset: number) {
+        const date = new Date(currentYear, currentMonth + offset, 1)
+        const year = date.getFullYear()
+        if (year < 1000 || year > 9999) return null
+        const Icon = offset < 0 ? ChevronLeft : ChevronRight
+        return (
+            <Link href={`/fees?month=${date.getMonth()}&year=${year}`}
+                aria-label={offset < 0 ? "Previous month" : "Next month"}
+                className="grid size-11 place-items-center rounded-lg hover:bg-muted">
+                <Icon size={18} />
+            </Link>
+        )
+    }
+
     const monthName      = format(new Date(currentYear, currentMonth, 1), "MMMM yyyy")
     const totalPending   = studentStatuses.reduce((a, s) => a + Number(s.remaining), 0)
     const totalCollected = studentStatuses.reduce((a, s) => a + Number(s.paidThisMonth), 0)
@@ -55,7 +69,7 @@ export default async function FeesPage({
                     <div className="flex items-center gap-2.5">
                         <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Fees</h1>
                     </div>
-                    <p className="text-sm text-muted-foreground mt-0.5">{monthName}</p>
+
                 </div>
                 <AddPaymentDialog
                     key={monthName}
@@ -64,6 +78,16 @@ export default async function FeesPage({
                     students={studentStatuses.map(({ id, name, monthlyFee, remaining }) => ({ id, name, monthlyFee, remaining }))}
                 />
             </div>
+
+            <nav aria-label="Collection month" className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center rounded-xl border bg-card">
+                    {monthLink(-1)}
+                    <span className="min-w-32 text-center text-sm font-medium">{monthName}</span>
+                    {monthLink(1)}
+                </div>
+                <Link className="py-2 text-sm underline underline-offset-4"
+                    href={`/reports?month=${currentMonth}&year=${currentYear}`}>View monthly report</Link>
+            </nav>
 
             {/* Summary */}
             <div className="metric-row sm:grid-cols-2">
@@ -110,6 +134,7 @@ export default async function FeesPage({
 
                 {/* Payment History */}
                 <div>
+                    <p className="mb-2 text-xs text-muted-foreground">Latest payments across all months</p>
                     <PaymentHistory payments={recentPayments} />
                 </div>
             </div>
