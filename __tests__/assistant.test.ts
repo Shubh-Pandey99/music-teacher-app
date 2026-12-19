@@ -42,3 +42,20 @@ it("links to the legacy roll without querying missing sessions", async () => {
     expect((await ask([], form))[0].href).toBe("/attendance?date=2027-01-01")
     expect(prisma.lesson.findMany).not.toHaveBeenCalled()
 })
+
+it("limits absence follow-up to the teacher's last two marked classes per active learner", async () => {
+    const form = new FormData()
+    form.set("question", "Who missed their last two classes?")
+    form.set("teacherId", "other")
+    const answer = await ask([], form)
+    expect(answer[0].text).toContain("No active learners")
+    expect(prisma.student.findMany).toHaveBeenLastCalledWith(expect.objectContaining({
+        where: { teacherId: "teacher", isActive: true },
+        select: expect.objectContaining({
+            attendance: expect.objectContaining({
+                where: { status: { in: ["PRESENT", "ABSENT"] } },
+                take: 2,
+            }),
+        }),
+    }))
+})
