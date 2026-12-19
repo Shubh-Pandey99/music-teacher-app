@@ -1,19 +1,32 @@
+<div align="center">
+
 # TeacherPro
 
-[Open TeacherPro](https://teacher-proffesional.vercel.app/) · [Deployment guide](DEPLOYMENT.md)
+**Attendance, billing and class management for independent educators and small academies**
 
-TeacherPro helps teachers, tutors and coaches manage students, weekly schedules, attendance and fees in Indian rupees.
+[![CI on main](https://github.com/Shubh-Pandey99/teacher-pro/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/Shubh-Pandey99/teacher-pro/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush)
+![Node 24](https://img.shields.io/badge/Node.js-24-30473f)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-365978)
 
-## How it works
+[Open TeacherPro](https://teacher-proffesional.vercel.app/) · [Local setup](#local-development) · [Deployment](DEPLOYMENT.md) · [Roadmap](../../issues/12)
 
-Features appear as the corresponding database migrations are applied. Older installations can continue using the daily roll, students, fees and reports during rollout.
+</div>
 
-1. From the dashboard, set up the workspace name and student defaults. Add students individually or preview up to 200 CSV or Excel rows at a time. In **Students**, create courses and groups and enrol a student in one or more groups.
-2. In **Attendance**, schedule weekly group lessons and save each roll separately. Keep the daily roll for separate private lessons. Each present mark counts toward fees. Use **Undo save** to restore the previous group roll before the roster changes.
-3. In **Fees**, record confirmed payments. Use a bank reference to catch duplicate entries. Open a student’s balance to review allocations, record a refund already made, print a receipt or preview a reminder. Opening WhatsApp or UPI never records a payment.
-4. In **Reports**, review attendance and collections and download CSV. Signed-in teachers can download their own [JSON backup](https://teacher-proffesional.vercel.app/api/backup). Store it privately because it includes learner and booking details.
-5. In **Workspace**, publish a profile and offer individual trial times if desired. Share one-use invitation codes privately. Staff see the group schedule. A student or guardian sees the linked learner’s sessions, progress and receipts.
-6. The dashboard’s **Teaching assistant** answers a fixed set of questions about scheduled groups, progress and dues. Review drafts against their source records. No data goes to a language model and the assistant cannot edit or send anything.
+## From first class to payment
+
+| Workspace | What you can do |
+| --- | --- |
+| **Students** | Set default fees and quotas, add learners or preview up to 200 CSV or Excel rows. Organize courses and groups. |
+| **Attendance** | Schedule recurring lessons, mark separate same-day group rolls and keep private lessons on the daily roll. Undo a saved roll before the roster changes. |
+| **Fees** | Browse collections by month, record confirmed payments and refunds, review allocations and print receipts. Use bank references to catch duplicates. |
+| **Reports** | Compare attendance and collections, filter outstanding balances and export the visible rows. Summary cards still cover the whole roster. |
+| **Teaching assistant** | Ask “Who missed their last two classes?” or “Who owes fees?” and check source records. Rules run on your records without an external language model. Drafts are never sent automatically. |
+
+### Sharing and privacy
+
+Publish a teaching profile and offer trial slots from Workspace. Share single-use invitations privately. Staff can view the group schedule. Students and guardians see the linked learner’s sessions, progress and receipts.
+
+Keep [account backups](https://teacher-proffesional.vercel.app/api/backup) private. They include learner and booking details. Opening WhatsApp or UPI does not record payment.
 
 ### Install and use TeacherPro offline
 
@@ -41,7 +54,13 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000) and sign up. Optional sample data requires explicit `SEED_EMAIL` and `SEED_PASSWORD` values and a disposable database. Run `npx prisma db seed` once.
 
-## Development checks
+## Contribution and release checks
+
+Branch from current `main` and open a focused pull request linked to its issue. Resolve review threads and fix failed checks before merging. Delete the merged source branch. Never delete or force-push `main`.
+
+The [CI workflow](.github/workflows/ci.yml) runs on pull requests and pushes to `main`. It installs locked dependencies, validates Prisma, applies migrations to a disposable PostgreSQL database, checks schema drift, lints, tests and builds. The badge above tracks pushes to `main`. Check production deployment separately.
+
+Run these checks locally against a migrated development database.
 
 ```sh
 npm run lint
