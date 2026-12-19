@@ -11,6 +11,31 @@ export async function ask(_: Answer[], form: FormData): Promise<Answer[]> {
     const { user } = await getAuthorizedSession()
     const teacherId = user.id
     const value = form.get("question")
+    const question = typeof value === "string" && value.length <= 150
+        ? value.trim().replace(/[?.!]+$/, "").replace(/\s+/g, " ") : ""
+    if (/^(?:repeated absences|who (?:missed|was absent (?:for|in)) (?:their |the )?last (?:two|2) (?:classes|lessons|sessions))$/i.test(question)) {
+        const roster = await prisma.student.findMany({
+            where: { teacherId, isActive: true },
+            orderBy: { name: "asc" },
+            select: {
+                id: true, name: true,
+                attendance: {
+                    where: { status: { in: ["PRESENT", "ABSENT"] } },
+                    // Within a day the sequence is unknown. Never assume an absence came last.
+                    orderBy: [{ date: "desc" }, { status: "asc" }],
+                    take: 2,
+                    select: { status: true, date: true },
+                },
+            },
+        })
+        const matches = roster.filter(s => s.attendance.length === 2 &&
+            s.attendance.every(mark => mark.status === "ABSENT"))
+        return matches.length ? matches.map(s => ({
+            text: s.name + " missed both of their last two marked classes (" +
+                s.attendance.map(mark => mark.date.toISOString().slice(0, 10)).reverse().join(", ") + ").",
+            href: "/students/" + s.id,
+        })) : [{ text: "No active learners have two confirmed consecutive absences." }]
+    }
     const q = typeof value === "string" && value.length <= 150 && parseQuestion(value)
     if (!q) return [{ text: "Try a question below. This tool can only look up records and draft text." }]
     const { keys, billing } = await capabilities()
