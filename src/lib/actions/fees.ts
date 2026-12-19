@@ -24,7 +24,7 @@ export async function getFeeStatus(month: number, year: number) {
         if (!session?.user?.id) return []
 
         const studentsWithData = await prisma.student.findMany({
-            where: { teacherId: session.user.id, isActive: true },
+            where: { teacherId: session.user.id },
             include: {
                 ...await billingRelations(),
                 attendance: { where: { status: "PRESENT" }, select: { date: true, status: true } }
@@ -42,6 +42,7 @@ export async function getFeeStatus(month: number, year: number) {
 
             return {
                 ...student,
+                name: student.isActive ? student.name : student.name + " (archived)",
                 monthlyFee: active.paise / 100,
                 totalPaid: Number(totalPaid),
                 paidThisMonth: Number(paidThisMonth),
@@ -92,7 +93,11 @@ export async function addPayment(formData: FormData): Promise<ActionResponse> {
         }
 
         if (!student.isActive) {
-            return { success: false, error: "Cannot record payment for inactive student" }
+            const archived = await prisma.student.findFirstOrThrow({
+                where: { id: studentId, teacherId: session.user.id },
+                include: { ...await billingRelations(), attendance: { select: { date: true, status: true } } },
+            })
+            if (amount > ledger(archived).due) return { success: false, error: "Archived learners can only settle outstanding fees." }
         }
 
         if (amount <= 0) {

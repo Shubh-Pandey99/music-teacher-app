@@ -51,7 +51,7 @@ export async function getDashboardStats() {
 
         // 3. Pending Fees & Student Progress
         const allStudentsWithData = await prisma.student.findMany({
-            where: { teacherId: session.user.id, isActive: true },
+            where: { teacherId: session.user.id },
             include: {
                 ...await billingRelations(),
                 attendance: { where: { status: "PRESENT" }, select: { date: true, status: true } }
@@ -69,15 +69,16 @@ export async function getDashboardStats() {
                 totalPendingAmount = Number(totalPendingAmount) + Number(pending)
                 studentsWithPendingFees.push({
                     id: student.id,
-                    name: student.name,
+                    name: student.isActive ? student.name : student.name + " (archived)",
                     monthlyFee: active.paise / 100,
                     pending: Number(pending)
                 })
             }
 
+            if (!student.isActive) continue
             studentProgress.push({
                 id: student.id,
-                name: student.name,
+                name: student.isActive ? student.name : student.name + " (archived)",
                 plan: active.kind, monthlyQuota: active.classes,
                 completed: Number(progress.displayCount) // Shows 2/12 if paid, or 14/12 if unpaid
             })

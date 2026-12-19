@@ -3,24 +3,24 @@
 import { useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { Trash2 } from "lucide-react"
-import { deleteStudent } from "@/lib/actions/student"
+import { Archive } from "lucide-react"
+import { setStudentActive } from "@/lib/actions/student"
 import { toast } from "sonner"
 
-export function DeleteStudentButton({ id }: { id: string }) {
+export function StudentStatusButton({ id, active }: { id: string; active: boolean }) {
     const [isPending, startTransition] = useTransition()
     const router = useRouter()
 
-    const handleDelete = () => {
-        if (!confirm("Are you sure you want to delete this student? All attendance and payment records will be lost.")) {
+    const handleChange = () => {
+        if (active && !confirm("Archive this student? Attendance and financial records will be kept. Restore from this profile to resume classes.")) {
             return
         }
 
         startTransition(async () => {
-            const result = await deleteStudent(id)
+            const result = await setStudentActive(id, !active)
             if (result.success) {
-                toast.success("Student deleted successfully")
-                router.push("/students")
+                toast.success(active ? "Student archived" : "Student restored")
+                router.refresh()
             } else {
                 toast.error(result.error || "Failed to delete student")
             }
@@ -29,12 +29,12 @@ export function DeleteStudentButton({ id }: { id: string }) {
 
     return (
         <Button
-            variant="destructive"
-            onClick={handleDelete}
+            variant="outline"
+            onClick={handleChange}
             disabled={isPending}
         >
-            <Trash2 className="mr-2 h-4 w-4" />
-            {isPending ? "Deleting..." : "Delete Student"}
+            <Archive className="mr-2 h-4 w-4" />
+            {isPending ? "Saving…" : active ? "Archive student" : "Restore student"}
         </Button>
     )
 }

@@ -62,7 +62,7 @@ export async function StudentList({ query, sort, group }: { query?: string; sort
                                     className="text-xs font-medium"
                                     variant={student.isActive ? "outline" : "secondary"}
                                 >
-                                    {student.isActive ? "Active" : "Inactive"}
+                                    {student.isActive ? "Active" : "Archived"}
                                 </Badge>
                             </div>
 
