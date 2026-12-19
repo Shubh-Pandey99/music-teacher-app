@@ -1,6 +1,7 @@
 
 "use client"
 
+import { useState } from "react"
 import { Metric } from "@/components/metric"
 import {
     Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -18,14 +19,17 @@ interface ReportSummary { totalCollected: number; totalPending: number }
 export function ReportsView({ data, summary, month, year }: {
     data: ReportStudent[], summary: ReportSummary, month: number, year: number
 }) {
+    const [dueOnly, setDueOnly] = useState(false)
+    const visible = dueOnly ? data.filter(student => student.pending > 0) : data
+
     const handleExportCSV = () => {
         const headers = ["Name", "Present", "Absent", "Quota", "Fee", "Paid this month", "Current pending", "Current status"]
-        const rows = data.map(s => [csvName(s.name), s.present, s.absent, s.quota || s.plan, s.fee, s.paid, s.pending, s.status])
+        const rows = visible.map(s => [csvName(s.name), s.present, s.absent, s.quota || s.plan, s.fee, s.paid, s.pending, s.status])
         const csv = [headers, ...rows].map(row => row.join(",")).join("\r\n")
         const url = URL.createObjectURL(new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" }))
         const a = document.createElement("a")
         a.href = url
-        a.download = `report_${year}_${month + 1}.csv`
+        a.download = `report_${year}_${month + 1}${dueOnly ? "_outstanding" : ""}.csv`
         a.click()
         setTimeout(() => URL.revokeObjectURL(url), 1000)
     }
@@ -48,10 +52,11 @@ export function ReportsView({ data, summary, month, year }: {
                 <div className="flex items-center justify-between p-4 border-b border-border/60">
                     <div>
                         <h3 className="font-medium">Detailed Report</h3>
-                        <p className="text-xs text-muted-foreground mt-0.5">{data.length} {data.length === 1 ? "student" : "students"}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">Showing {visible.length} of {data.length}</p>
                     </div>
                     <button
                         aria-label="Export CSV"
+                        disabled={!visible.length}
                         onClick={handleExportCSV}
                         className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium border border-border bg-secondary hover:bg-accent transition-all text-muted-foreground hover:text-foreground"
                     >
@@ -60,6 +65,11 @@ export function ReportsView({ data, summary, month, year }: {
                     </button>
                 </div>
 
+                <label className="flex items-center gap-2 px-4 py-3 text-sm">
+                    <input type="checkbox" checked={dueOnly} onChange={event => setDueOnly(event.target.checked)} />
+                    Outstanding balances only
+                </label>
+                {dueOnly && <p className="px-4 pb-3 text-xs text-muted-foreground">Totals cover all students. CSV includes only the rows shown.</p>}
                 <Table className="studio-report">
                     <TableHeader>
                         <TableRow>
@@ -69,7 +79,7 @@ export function ReportsView({ data, summary, month, year }: {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {data.map(student => (
+                        {visible.map(student => (
                             <TableRow key={student.id}>
                                 <TableCell className="font-semibold">{student.name}</TableCell>
                                 <TableCell data-label="Attendance">{student.present} / {student.present + student.absent}</TableCell>
@@ -84,7 +94,7 @@ export function ReportsView({ data, summary, month, year }: {
                         ))}
                     </TableBody>
                 </Table>
-                {!data.length && <p className="p-5 text-sm text-muted-foreground">No students to report.</p>}
+                {!visible.length && <p className="p-5 text-sm text-muted-foreground">{data.length ? "No outstanding balances." : "No students to report."}</p>}
             </div>
         </div>
     )
