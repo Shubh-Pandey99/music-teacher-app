@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useTransition } from "react"
+import { useRef, useTransition } from "react"
 import { format } from "date-fns"
 import { Calendar } from "@/components/ui/calendar"
 import { WhatsAppButton } from "@/components/students/whatsapp-button"
@@ -40,6 +40,7 @@ interface AttendanceViewProps {
 export function AttendanceView({ students, attendance, date: dateKey, monthlyCounts = {} }: AttendanceViewProps) {
     const router = useRouter()
     const date = new Date(dateKey + "T12:00:00")
+    const saving = useRef<HTMLDialogElement>(null)
     const [isPending, startTransition] = useTransition()
 
     const isScheduled = (student: Student, date: Date) => {
@@ -55,16 +56,33 @@ export function AttendanceView({ students, attendance, date: dateKey, monthlyCou
 
     const handleMark = (studentId: string, status: AttendanceStatus) => {
         if (isFuture) { toast.error("Cannot mark attendance for future dates"); return }
+        const dialog = saving.current
+        if (!dialog || dialog.open) return
+        // Block in-app navigation immediately, before the server action starts.
+        dialog.showModal()
+        const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+        window.addEventListener("beforeunload", warn)
         startTransition(async () => {
-            const result = await upsertAttendance(studentId, new Date(dateKey), status)
-            if (result && !result.success) toast.error(result.error || "Failed")
-            else toast.success(`Marked ${status.toLowerCase()}`)
+            try {
+                const result = await upsertAttendance(studentId, new Date(dateKey), status)
+                if (!result.success) toast.error(result.error || "Attendance was not saved")
+                else toast.success(`Marked ${status.toLowerCase()}`)
+            } catch {
+                toast.error("Save could not be confirmed. Reload attendance before retrying.")
+            } finally {
+                window.removeEventListener("beforeunload", warn)
+                dialog.close()
+            }
         })
     }
 
     return (
         <div className="flex flex-col lg:flex-row gap-5">
 
+            <dialog ref={saving} aria-label="Saving attendance" onCancel={event => event.preventDefault()}
+                className="m-auto rounded-xl bg-card px-5 py-4 text-foreground backdrop:bg-black/20">
+                <p role="status">Saving attendance…</p>
+            </dialog>
             {/* Calendar */}
             <div className="w-full lg:w-auto flex-shrink-0">
                 <div className="rounded-2xl border border-border bg-card overflow-hidden w-full overflow-x-auto">
